@@ -5,10 +5,11 @@ import hero from '../data/hero.json';
 import { pages, softwareSourceCode, repo } from '../lib/site';
 import { getVersions, getConformance, suite, baselineUrl, getCrateRows } from '../lib/data';
 import { crateRoles, reachPhrase } from '../data/crates';
-import { benchmarksSource, machine, htmlParse, selectors, javascript } from '../data/benchmarks';
+import { benchmarks, benchmarksSource } from '../data/benchmarks';
 import { getStartedUrl, docsUrl } from '@parsec/brand/nav';
 
 const page = pages.home;
+const { machine, htmlParse, selectors, javascript, jsSmallScripts } = await benchmarks();
 const versions = await getVersions();
 const all = await getConformance();
 const fmt = (n: number) => n.toLocaleString('en-GB');
@@ -223,13 +224,13 @@ const installs = [
             <div>
               <dt>JavaScript, {javascript.megabytes} MB of bundles and inline scripts</dt>
               <dd>
-                <strong>{javascript.parsec} MB/s</strong>, against {javascript.oxc} for oxc and {javascript.swc} for swc; oxc is still ahead on the
-                smallest inline scripts
+                <strong>{javascript.parsec} MB/s</strong>, against {javascript.oxc} for oxc and {javascript.swc} for swc{jsSmallScripts.length > 0 ? '; oxc is still ahead on the smallest inline scripts' : ''}
               </dd>
             </div>
           </dl>
           <p class="fine">
-            One machine's numbers: {machine}, on {htmlParse.date} for HTML and selectors and {javascript.date} for JavaScript. The{" "}
+            One machine's numbers: {machine},{" "}
+            {htmlParse.date === javascript.date ? `on ${htmlParse.date}` : `on ${htmlParse.date} for HTML and selectors and ${javascript.date} for JavaScript`}. The{" "}
             <a href={benchmarksSource}>Benchmarks page</a> has every row, the corpus and the commands to run it yourself in about five minutes.
           </p>
         </div>

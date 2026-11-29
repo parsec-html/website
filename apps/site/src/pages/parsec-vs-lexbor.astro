@@ -2,7 +2,9 @@
 import InnerPage from '../layouts/InnerPage.astro';
 import Prose from '../components/Prose.astro';
 import Table from '../components/Table.astro';
-import { htmlParse, selectors, realWorld, hostile, machine } from '../data/benchmarks';
+import { benchmarks } from '../data/benchmarks';
+
+const { htmlParse, selectors, realWorld, hostile, decoding, machine } = await benchmarks();
 
 const compare = 'https://docs.parsec.tools/comparison-with-lexbor/';
 const lexbor = 'https://github.com/lexbor/lexbor/blob/145872a2e5d6c22d923afcd3c386a21e59f9a0e2';
@@ -46,7 +48,7 @@ const rows: [string, string, string][] = [
       </li>
       <li>
         <strong>Some pages, some workloads.</strong> Across {realWorld.pages.toLocaleString('en-GB')} production pages, Lexbor parsed{" "}
-        {realWorld.lexborFaster} faster than Parsec, nearly all of them small. Its decoders, on their own, beat Parsec's on dense GBK text.
+        {realWorld.lexborFaster} faster than Parsec.{decoding.lexborDecodersAheadOnDenseGbk && " Its decoders, on their own, beat Parsec's on dense GBK text."}
       </li>
       <li><strong>Packaging.</strong> You can install Lexbor from vcpkg, Homebrew and Debian today. Parsec is on crates.io, PyPI and npm, with C packages on GitHub.</li>
     </ul>
@@ -73,12 +75,12 @@ const rows: [string, string, string][] = [
 
     <h2>Speed and memory</h2>
     <p>
-      Lexbor 3.0.1, built with its own Release flags, against Parsec in the same process on the same input, on {machine}:
+      Lexbor {htmlParse.lexborVersion}, built with its own Release flags, against Parsec in the same process on the same input, on {machine}:
     </p>
     <ul>
-      <li>Thirteen real pages: {htmlParse.parsec} MB/s against {htmlParse.lexbor}, {x(htmlParse.parsec, htmlParse.lexbor)} times as fast, with less memory on every page.</li>
+      <li>{htmlParse.pages} real pages: {htmlParse.parsec} MB/s against {htmlParse.lexbor}, {x(htmlParse.parsec, htmlParse.lexbor)} times as fast, with less memory on {htmlParse.lessMemoryThanLexbor === htmlParse.pages ? 'every page' : `${htmlParse.lessMemoryThanLexbor} of them`}.</li>
       <li>{realWorld.pages.toLocaleString('en-GB')} production pages as a crawler fetched them: {realWorld.parsec.mbs} MB/s against {realWorld.lexbor.mbs}.</li>
-      <li>{selectors.count} selectors over the thirteen pages: {selectors.parsec} ms against {selectors.lexbor}.</li>
+      <li>{selectors.count} selectors over the {htmlParse.pages} pages: {selectors.parsec} ms against {selectors.lexbor}.</li>
       <li>80,000 unclosed <code>&lt;div&gt;</code>s: Parsec at {hostile.unclosedDivs.parsec}, Lexbor at {hostile.unclosedDivs.lexbor} a parse, because its work there grows with the square of the depth.</li>
     </ul>
     <p>

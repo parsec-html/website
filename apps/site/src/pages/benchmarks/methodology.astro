@@ -3,7 +3,9 @@ import InnerPage from '../../layouts/InnerPage.astro';
 import Prose from '../../components/Prose.astro';
 import Table from '../../components/Table.astro';
 import CodeBlock from '../../components/CodeBlock.astro';
-import { benchmarksSource, realWorldSource, machine } from '../../data/benchmarks';
+import { benchmarks, benchmarksSource, realWorldSource, resultsUrl } from '../../data/benchmarks';
+
+const { machine, realWorld } = await benchmarks();
 
 const bench = 'https://github.com/parsec-html/parsec/blob/main/bench';
 const run = `git clone --recurse-submodules https://github.com/parsec-html/parsec
@@ -54,7 +56,7 @@ cargo run --release --manifest-path bench/Cargo.toml`;
         <a href={`${bench}/pages.txt`}><code>bench/pages.txt</code></a>. The repository holds their addresses, never the pages.
       </li>
       <li>
-        <strong>1,731 production pages:</strong> one day's crawl by Netweir's harness, home pages from a Tranco top-sites list and inner
+        <strong>{realWorld.pages.toLocaleString('en-GB')} production pages:</strong> one day's crawl by Netweir's harness, home pages from a Tranco top-sites list and inner
         pages picked by hand for articles, docs, forums, shops and legacy encodings.{" "}
         <a href={`${bench}/realworld.tsv`}><code>bench/realworld.tsv</code></a> lists each URL and the hash of its body.
       </li>
@@ -92,6 +94,11 @@ cargo run --release --manifest-path bench/Cargo.toml`;
       You need CMake and a C compiler for Lexbor, and a C++20 compiler for Ada. Name pages to run only those, by any part of their name, and
       run on a quiet machine: a build or a browser in the background moves these numbers by a fifth or more. The first line of the output
       names the versions and the machine, so paste it whole when you send it to me.
+    </p>
+    <p>
+      Add <code>--json results.json</code> to any of these and the bench also writes every figure it printed, with the machine, the load
+      average, the commit and each parser's version. The figures on this site come from the newest run in{" "}
+      <a href={resultsUrl}>bench/results</a>, read when the site is built, not copied by hand.
     </p>
   </Prose>
 </InnerPage>
