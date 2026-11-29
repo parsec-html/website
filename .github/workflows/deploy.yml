@@ -21,8 +21,6 @@ jobs:
     timeout-minutes: 20
     env:
       CLOUDFLARE_ACCOUNT_ID: 80f75c7b4d6941828d3d8cb4dc5f5ceb
-      # A pull request from a fork has no secrets, so it builds but doesn't deploy.
-      HAS_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -38,6 +36,12 @@ jobs:
         env:
           HEAD_REF: ${{ github.event_name == 'pull_request' && github.head_ref || 'main' }}
         run: echo "BRANCH=$(printf '%s' "$HEAD_REF" | tr -c 'A-Za-z0-9-' '-')" >> "$GITHUB_ENV"
+      # A pull request from a fork has no secrets, so it builds but doesn't deploy.
+      - name: Whether there's a token to deploy with
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -n "$TOKEN" ]; then echo "HAS_TOKEN=true" >> "$GITHUB_ENV"; echo "token: set"; else echo "token: missing"; fi
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - run: pnpm check
