@@ -1,0 +1,10 @@
+flowchart TD
+    bytes["Your bytes"] -->|"you decode them"| str["Text, as a str"]
+    str --> pre["Preprocessing<br/>tokenizer.rs"]
+    pre --> tok["Tokenizer<br/>tokenizer.rs"]
+    tok -->|"one call per token"| tb["Tree builder<br/>tree.rs"]
+    tb -.->|"switch text mode"| tok
+    tb -->|"builds"| doc["Document arena<br/>dom.rs"]
+    edit["Edits<br/>edit.rs"] -->|"change"| doc
+    doc --> sel["Selectors<br/>css.rs"]
+    doc --> ser["Serializer<br/>serialize.rs"]

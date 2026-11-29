@@ -14,7 +14,9 @@
     "preview:docs": "pnpm --filter docs preview",
     "screenshots": "node scripts/screenshots.mjs",
     "lighthouse": "node scripts/lighthouse.mjs",
-    "check:headers": "node scripts/check-headers.mjs"
+    "check:headers": "node scripts/check-headers.mjs",
+    "check:links": "node scripts/check-links.mjs apps/site/dist && node scripts/check-links.mjs apps/docs/dist",
+    "check:examples": "node scripts/check-examples.mjs"
   },
   "devDependencies": {
     "lighthouse": "^13.5.0",

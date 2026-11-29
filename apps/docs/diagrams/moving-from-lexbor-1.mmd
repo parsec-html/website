@@ -1,0 +1,12 @@
+flowchart TD
+    start{"What does your code do with Lexbor?"}
+    start -->|"parses documents or fragments"| parsing["Parsing"]
+    start -->|"queries with CSS selectors"| selectors["Selectors"]
+    start -->|"reads text, attributes, children"| tree["The document tree"]
+    start -->|"inserts, removes, sets attributes"| editing["Editing"]
+    start -->|"serializes back to HTML"| ser["Serialization"]
+    start -->|"runs the tokenizer with a callback"| tok["Tokenizer"]
+    start -->|"shares documents across threads"| threads["Thread safety and memory safety"]
+    start -->|"is called from Python, through selectolax"| python["Python"]
+    start -->|"is called from C"| capi["C API"]
+    start -->|"is called from JavaScript"| later["Not yet: #24"]

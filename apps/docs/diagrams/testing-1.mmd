@@ -1,0 +1,9 @@
+flowchart LR
+  pr["Pull request"] --> std["Standards<br/>cargo test, every OS"]
+  pr --> stress["Stress<br/>final boss smoke, fuzz"]
+  web["Netweir's weekly crawl<br/>production sites"] -->|"a page breaks Parsec"| reduce["parsec-reduce<br/>smallest failing input"]
+  reduce --> fixture["tests/regressions/<br/>a test for good"]
+  fixture --> std
+  std --> gate{"Release gates"}
+  stress --> gate
+  gate -->|"all pass"| rel(["Release"])
