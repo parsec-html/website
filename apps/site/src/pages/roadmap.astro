@@ -1,0 +1,38 @@
+---
+import { getEntry, render } from 'astro:content';
+import InnerPage from '../layouts/InnerPage.astro';
+import Prose from '../components/Prose.astro';
+import { repo } from '../lib/site';
+
+const entry = await getEntry('repo', 'roadmap');
+if (!entry) throw new Error('roadmap.astro: the repo collection has no roadmap entry');
+const { Content } = await render(entry);
+---
+
+<InnerPage page="roadmap" heading="Roadmap" lead="Where Parsec is going, milestone by milestone. This is its ROADMAP.md, read from the main branch when the page was built, so it says what the repository says.">
+  <Prose class="repo-md">
+    <p>
+      The next breaking release is 0.4.0. Its <a href={`${repo}/milestone/24`}>milestone</a> holds what has to wait for an API change, such
+      as the smaller token type that should close the last gap with oxc on small scripts (<a href={`${repo}/issues/190`}>#190</a>).
+    </p>
+    <Content />
+  </Prose>
+  <p class="source">Source: <a href={`${repo}/blob/main/${entry.data.path}`}>{entry.data.path}</a> on GitHub.</p>
+</InnerPage>
+
+<style>
+  .source {
+    color: var(--pc-muted);
+    font-size: 0.9rem;
+  }
+
+  .repo-md :global(.table-scroll) {
+    max-width: 100%;
+    margin: 0 0 1.4em;
+    overflow-x: auto;
+  }
+
+  .repo-md :global(.table-scroll table) {
+    margin: 0;
+  }
+</style>

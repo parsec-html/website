@@ -1,0 +1,55 @@
+---
+import InnerPage from '../layouts/InnerPage.astro';
+import Prose from '../components/Prose.astro';
+import { realWorld, realWorldSource } from '../data/benchmarks';
+
+const netweir = 'https://github.com/netweir/netweir';
+---
+
+<InnerPage
+  page="netweir"
+  heading="Tested against the real web"
+  lead="Spec suites tell you a parser is right by the standard. They can't tell you it survives the pages people actually crawl. Netweir can."
+>
+  <Prose>
+    <h2>What Netweir is</h2>
+    <p>
+      <a href={netweir}>Netweir</a> is a crawling and extraction framework, and the reason Parsec exists. I wrote the HTML parser for it,
+      because I wanted something faster than Lexbor underneath a crawler, and the parser grew into Parsec. Since Netweir 0.12.0 it ships on
+      Parsec's released crates, <code>parsec-web-core</code>, <code>parsec-xpath</code> and <code>parsec-js</code>, from crates.io like
+      anyone else's project would. A fix to the parser lands in Parsec first and reaches Netweir with the next Parsec release.
+    </p>
+
+    <h2>The weekly run</h2>
+    <p>
+      Every Monday, Netweir's CI fetches 300 pages from a pinned list of 2,709 production URLs, a different slice each week, and parses each
+      one with Parsec and with html5ever. If Parsec panics, hangs, or builds a tree html5ever disagrees with, the run fails. The list mixes
+      the top sites' home pages with Wikipedia in 33 languages, docs, news, forums, shops, government sites and pages in legacy encodings.
+    </p>
+    <p>
+      That's the third layer of Parsec's testing, after its own unit tests and the standards suites. It catches what neither of the others
+      can: the encoding a server lies about, the markup nobody writes on purpose, a news home page of 13.8 MB.
+    </p>
+
+    <h2>What it doesn't prove</h2>
+    <p>
+      A run that passes says Parsec didn't crash, didn't hang and agreed with html5ever on those 300 pages that week. It doesn't say Parsec
+      is right where both parsers are wrong, and it isn't a conformance suite; <a href="/standards/">Standards</a> covers that. Netweir's
+      own tests also exercise its whole pipeline, fetching and extraction included, so a failure there isn't always the parser's.
+    </p>
+
+    <h2>The same pages, as a benchmark</h2>
+    <p>
+      One day's crawl of that list, {realWorld.pages.toLocaleString('en-GB')} pages that came back as HTML, is also the real-world
+      benchmark: Parsec at {realWorld.parsec.mbs} MB/s, Lexbor at {realWorld.lexbor.mbs}, neither crashing on any page. The{" "}
+      <a href={realWorldSource}>Real-world benchmarks</a> page has the method, and the repository keeps the list of URLs and hashes,
+      never the pages, which belong to their sites.
+    </p>
+
+    <h2>Found a page Parsec gets wrong?</h2>
+    <p>
+      Send it. A page that breaks the parser becomes a test that keeps it fixed, and that's the most useful thing anyone can give the
+      project. <a href="/contributing/">Contributing</a> says how.
+    </p>
+  </Prose>
+</InnerPage>

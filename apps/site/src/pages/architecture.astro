@@ -1,0 +1,90 @@
+---
+import InnerPage from '../layouts/InnerPage.astro';
+import Prose from '../components/Prose.astro';
+import Table from '../components/Table.astro';
+import { getCrateRows, crateDepsUrl } from '../lib/data';
+import { crateRoles, reachPhrase } from '../data/crates';
+
+const rows = await getCrateRows();
+const missing = rows.filter((r) => !crateRoles[r.name]).map((r) => r.name);
+if (missing.length) throw new Error(`architecture.astro: add a role for ${missing.join(', ')} in src/data/crates.ts`);
+const docsPage = 'https://docs.parsec.tools/architecture/';
+---
+
+<InnerPage
+  page="architecture"
+  heading="Separate trees, shared plumbing"
+  lead="HTML and XML look alike and parse nothing alike. So each language in Parsec keeps its own grammar, its own tree and its own way of handling mistakes, and they share only the parts that are the same everywhere."
+>
+  <Prose>
+    <h2>The crates</h2>
+    <p>
+      Each crate may reach only the Parsec crates in its row. That isn't a convention: <a href={crateDepsUrl}><code>check-crate-deps.sh</code></a>{" "}
+      runs <code>cargo tree</code> on every crate in CI, once with all its features and once with its defaults off, and fails the build
+      on any edge its row doesn't allow. This table is read from that script when the page is built.
+    </p>
+  </Prose>
+  <Table label="Parsec's crates and the crates each may reach">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Crate</th>
+          <th scope="col">For</th>
+          <th scope="col">May reach</th>
+          <th scope="col">With default features off</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          rows.map((r) => (
+            <tr>
+              <th scope="row"><code>{r.name}</code></th>
+              <td>{crateRoles[r.name]}</td>
+              <td>{r.name === 'parsec-base' ? 'nothing at all, not even a crate from crates.io' : reachPhrase(r.reaches)}</td>
+              <td>{r.name === 'parsec-base' ? 'nothing' : reachPhrase(r.reachesBare)}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </Table>
+  <Prose>
+    <p>
+      The two columns differ where a dependency sits behind a feature. <code>parsec-web-css</code> reaches the HTML tree only for the
+      cascade, which matches selectors against a document; <code>parsec-web-encoding</code> reaches it only to parse what it decodes; and{" "}
+      <code>parsec-xpath</code> only for its HTML implementation. Turn their defaults off and you get CSS syntax and values, sniffing and
+      decoding, or XPath over a tree of your own, without compiling an HTML tokenizer.
+    </p>
+
+    <h2>What that buys you</h2>
+    <ul>
+      <li>Parse only HTML and you never compile the JavaScript parser.</li>
+      <li><code>parsec-js</code> gives you a syntax tree without an engine. Nothing in Parsec runs code.</li>
+      <li><code>parsec-xml</code> follows XML's rules all the way: a well-formedness error is fatal, a name is its namespace and local part, and entity expansion is capped. None of HTML's error recovery leaks in.</li>
+      <li><code>parsec-url</code> stands alone.</li>
+    </ul>
+
+    <h2>Why not one tree for everything</h2>
+    <p>
+      I considered one shared representation for every language and turned it down. A node general enough for HTML elements, CSS rules,
+      JavaScript expressions and XML elements is specific enough for none of them, and every parser would pay for the others' fields.
+      Separate trees let each one be laid out for how it's used: the HTML tree for selector matching, the JavaScript tree for walking.
+    </p>
+    <p>
+      What's shared is what's identical everywhere and tedious to get right twice: turning a byte offset into a line and column, counting
+      UTF-16 units for the bindings, a diagnostic with a code and a span, and the depth and step limits that keep hostile input linear.
+      That's <code>parsec-base</code>, and it depends on nothing.
+    </p>
+
+    <h2>Where the code is written</h2>
+    <p>
+      Every crate is written in the Parsec repository. The HTML parser started life inside{" "}
+      <a href="/netweir/">Netweir</a> and was copied across until November 2026; now Netweir depends on the released crates like anyone
+      else, and a parser fix lands in Parsec first.
+    </p>
+    <p>
+      The docs' <a href={docsPage}>Architecture</a> page follows a parse from the call to the finished tree, file by file, and shows how a
+      document is laid out in memory.
+    </p>
+  </Prose>
+</InnerPage>

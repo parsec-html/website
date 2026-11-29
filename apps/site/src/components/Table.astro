@@ -1,0 +1,33 @@
+---
+// A table that scrolls sideways on a narrow screen instead of squashing,
+// and can be scrolled from the keyboard.
+interface Props {
+  /** What the table holds, for screen readers. */
+  label: string;
+}
+const { label } = Astro.props;
+---
+
+<div class="table-scroll" role="region" aria-label={label} tabindex="0">
+  <slot />
+</div>
+
+<style>
+  .table-scroll {
+    max-width: 100%;
+    margin: 0 0 1.4em;
+    overflow-x: auto;
+  }
+
+  .table-scroll :global(table) {
+    margin: 0;
+    min-width: 32rem;
+  }
+
+  .table-scroll :global(td.n),
+  .table-scroll :global(th.n) {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+</style>

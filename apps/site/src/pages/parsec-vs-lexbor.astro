@@ -1,0 +1,96 @@
+---
+import InnerPage from '../layouts/InnerPage.astro';
+import Prose from '../components/Prose.astro';
+import Table from '../components/Table.astro';
+import { htmlParse, selectors, realWorld, hostile, machine } from '../data/benchmarks';
+
+const compare = 'https://docs.parsec.tools/comparison-with-lexbor/';
+const lexbor = 'https://github.com/lexbor/lexbor/blob/145872a2e5d6c22d923afcd3c386a21e59f9a0e2';
+const x = (a: number, b: number) => (a / b).toFixed(2);
+
+// What each library has, from the docs' module-by-module comparison,
+// which links every Lexbor claim to its source at commit 145872a.
+const rows: [string, string, string][] = [
+  ['Parses HTML by the WHATWG standard, whole, in fragments or in chunks', 'Yes', 'Yes'],
+  ['Streams bytes, sniffing the encoding as they arrive', 'No: it takes the whole page', 'Yes, the same document for any split'],
+  ['Parse errors', 'With spec ids, as pointers into the input', 'With the spec’s names, byte offset, line and column'],
+  ['A source position on every node and attribute', 'No', 'Yes'],
+  ['Limits for hostile input', 'None', 'A time budget, a size cap and a depth limit'],
+  ['CSS selectors', 'Level 4, with some pseudo-classes that parse and never match', 'Level 4, matched as a browser would on a static page'],
+  ['XPath', 'No', 'XPath 1.0'],
+  ['URLs', 'Yes, no web-platform-tests count published', 'Yes, every web-platform-tests case passes'],
+  ['Typed CSS values', '105 properties', 'All 822 in the specs'],
+  ['Cascade and computed values', 'Styles attached; no media queries or computed values', 'Yes, with media queries against an environment you give'],
+  ['DOM: set text, clone, import, look up by id, mutation callbacks', 'Yes', 'Not yet'],
+  ['Python', 'Through selectolax, maintained by others', 'Its own package, with selectolax’s API, XPath and positions'],
+  ['Packaged', 'vcpkg, Homebrew, Debian and more', 'crates.io, PyPI and npm, and C packages on each release'],
+];
+---
+
+<InnerPage
+  page="vsLexbor"
+  heading="Parsec and Lexbor"
+  lead="Lexbor is the parser I measured Parsec against from the first day. It's good, it's mature, and on some things it's still ahead. Here's where each one stands."
+>
+  <Prose>
+    <h2>Where Lexbor is ahead</h2>
+    <ul>
+      <li>
+        <strong>Years in production.</strong> Lexbor has been released since 2018. It's inside PHP 8.4's <code>Dom\HTMLDocument</code>,
+        selectolax and nokolexbor, and by its own account it's been run against 200 million pages under AddressSanitizer. Parsec's first
+        release was in November 2026.
+      </li>
+      <li>
+        <strong>A bigger DOM.</strong> Lexbor can set an element's text, clone and import nodes, look them up by id, class or attribute, and
+        call you back on changes. Parsec's tree has none of those yet: you find nodes with selectors or XPath and edit them directly.
+      </li>
+      <li>
+        <strong>Some pages, some workloads.</strong> Across {realWorld.pages.toLocaleString('en-GB')} production pages, Lexbor parsed{" "}
+        {realWorld.lexborFaster} faster than Parsec, nearly all of them small. Its decoders, on their own, beat Parsec's on dense GBK text.
+      </li>
+      <li><strong>Packaging.</strong> You can install Lexbor from vcpkg, Homebrew and Debian today. Parsec is on crates.io, PyPI and npm, with C packages on GitHub.</li>
+    </ul>
+
+    <h2>What each one has</h2>
+    <p>
+      Lexbor's column is its source at <a href={lexbor}>commit 145872a</a>, from 26 October 2026, and Parsec's is the release on crates.io.
+      The <a href={compare}>module-by-module comparison</a> links every Lexbor claim to the line it comes from; if one's out of date, tell me
+      and I'll fix it.
+    </p>
+  </Prose>
+  <Table label="Features in Lexbor and Parsec">
+    <table>
+      <thead><tr><th scope="col">What</th><th scope="col">Lexbor</th><th scope="col">Parsec</th></tr></thead>
+      <tbody>{rows.map(([what, l, p]) => <tr><th scope="row">{what}</th><td>{l}</td><td>{p}</td></tr>)}</tbody>
+    </table>
+  </Table>
+  <Prose>
+    <p>
+      Two things Parsec does that the table can't show well: its documents can be shared between threads, which Lexbor's can't, and a node
+      id never dangles after its node is removed, where Lexbor hands out raw pointers. Both are true of the code today, but no test checks
+      them yet, so I'm not counting them as finished.
+    </p>
+
+    <h2>Speed and memory</h2>
+    <p>
+      Lexbor 3.0.1, built with its own Release flags, against Parsec in the same process on the same input, on {machine}:
+    </p>
+    <ul>
+      <li>Thirteen real pages: {htmlParse.parsec} MB/s against {htmlParse.lexbor}, {x(htmlParse.parsec, htmlParse.lexbor)} times as fast, with less memory on every page.</li>
+      <li>{realWorld.pages.toLocaleString('en-GB')} production pages as a crawler fetched them: {realWorld.parsec.mbs} MB/s against {realWorld.lexbor.mbs}.</li>
+      <li>{selectors.count} selectors over the thirteen pages: {selectors.parsec} ms against {selectors.lexbor}.</li>
+      <li>80,000 unclosed <code>&lt;div&gt;</code>s: Parsec at {hostile.unclosedDivs.parsec}, Lexbor at {hostile.unclosedDivs.lexbor} a parse, because its work there grows with the square of the depth.</li>
+    </ul>
+    <p>
+      Those are my runs, not anyone else's. <a href="/benchmarks/">Benchmarks</a> has every table and{" "}
+      <a href="/benchmarks/methodology/">How it's measured</a> has the method and the commands, so you can check them.
+    </p>
+
+    <h2>Moving from Lexbor or selectolax</h2>
+    <p>
+      If you use Lexbor through selectolax, Parsec's Python package keeps selectolax's API, so the calls you already make keep their names.
+      The docs' <a href="https://docs.parsec.tools/moving-from-lexbor/">Moving from Lexbor</a> page maps the C API call by
+      call.
+    </p>
+  </Prose>
+</InnerPage>

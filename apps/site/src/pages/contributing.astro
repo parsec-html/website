@@ -1,0 +1,74 @@
+---
+import InnerPage from '../layouts/InnerPage.astro';
+import Prose from '../components/Prose.astro';
+import CodeBlock from '../components/CodeBlock.astro';
+import { repo } from '../lib/site';
+
+const reduce = 'cargo run --release -p parsec-reduce -- page.html --check panic';
+---
+
+<InnerPage
+  page="contributing"
+  heading="Help build Parsec"
+  lead="A page Parsec parses differently from a browser, a selector it gets wrong, a benchmark run on your machine, a fix, a faster loop. All of it helps, and most of it starts with an issue."
+>
+  <Prose>
+    <h2>Where to start</h2>
+    <ul>
+      <li>Something bigger than a small fix? <a href={`${repo}/issues/new/choose`}>Open an issue</a> first, so we agree on the shape before you spend an evening on it.</li>
+      <li>A question? <a href={`${repo}/discussions`}>Discussions</a> is the place.</li>
+      <li>New here? Issues labelled <a href={`${repo}/labels/good%20first%20issue`}>good first issue</a> are small, self-contained, and I'll help you through them.</li>
+    </ul>
+
+    <h2>When a real page breaks Parsec</h2>
+    <p>
+      This is the contribution I value most. A real site's page belongs to the site, so it can't go in the repository, but the smallest
+      input that still fails can. <code>parsec-reduce</code> finds it for you, cutting tags, attributes, words and characters for as long
+      as the failure still happens:
+    </p>
+  </Prose>
+  <CodeBlock code={reduce} lang="shell" class="cmd" />
+  <Prose>
+    <p>
+      <code>--check</code> says what failing means: a panic, a hang over so many milliseconds, a tree that differs from html5ever's, or a
+      command of your own. The reduced input goes into the regression tests with the site's address and the date, and from then on it
+      keeps the bug fixed.
+    </p>
+
+    <h2>Not only code</h2>
+    <ul>
+      <li><strong>Benchmark runs</strong> on your machine. <a href="/benchmarks/methodology/#run-it">It takes about five minutes</a>, and a result that disagrees with mine is the useful kind.</li>
+      <li><strong>Documentation:</strong> a page that confused you, an example that didn't work.</li>
+      <li><strong>Standards cases</strong> that fail, from <a href="/standards/">the suites</a> or from a browser that disagrees.</li>
+    </ul>
+
+    <h2>How review works</h2>
+    <p>
+      Parsec has two maintainers, and every pull request, mine included, needs an approving review from the one who didn't write it. A
+      reviewer checks, in this order, that it's right, with a test that fails without it; that it's safe on hostile input; that it isn't
+      slower, with numbers if it touches a parser; that the docs say what changed; and that CI is green on Linux, macOS and Windows.
+    </p>
+    <p>
+      Commit subjects say what was wrong, not what you did: <code>fix(tree): a table inside a template lost its foster parent</code>.
+    </p>
+
+    <h2>The contributor licence agreement</h2>
+    <p>
+      Parsec is Apache-2.0. Netweir, which builds on it, is AGPL-3.0 and also sold under a commercial licence, so before your first pull
+      request merges you'll be asked to agree to the <a href={`${repo}/blob/main/CLA.md`}>CLA</a> by posting one comment. You keep the
+      copyright in your work, and you only do it once.
+    </p>
+
+    <p>
+      The full guide, with how to build and test everything, is <a href={`${repo}/blob/main/CONTRIBUTING.md`}>CONTRIBUTING.md</a>. Everyone
+      taking part follows the <a href={`${repo}/blob/main/CODE_OF_CONDUCT.md`}>code of conduct</a>.
+    </p>
+  </Prose>
+</InnerPage>
+
+<style>
+  .cmd {
+    max-width: 76ch;
+    margin-bottom: 24px;
+  }
+</style>

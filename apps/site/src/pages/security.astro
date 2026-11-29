@@ -1,0 +1,86 @@
+---
+import InnerPage from '../layouts/InnerPage.astro';
+import Prose from '../components/Prose.astro';
+import Table from '../components/Table.astro';
+import { repo } from '../lib/site';
+
+const docs = 'https://docs.parsec.tools';
+---
+
+<InnerPage
+  page="security"
+  heading="Built for input you don't trust"
+  lead="A crawler parses pages nobody vouches for. Parsec assumes whoever wrote the page has read its source and wants the program that embeds it to crash, hang or run out of memory."
+>
+  <Prose>
+    <h2>Found a problem?</h2>
+    <p>
+      Please don't open a public issue. Report it privately through{" "}
+      <a href={`${repo}/security/advisories/new`}>GitHub's vulnerability form</a>, with the input that triggers it if you can. You'll hear
+      back within a week, and the fix ships with an advisory crediting you, unless you'd rather not be named.{" "}
+      <a href={`${repo}/blob/main/SECURITY.md`}>SECURITY.md</a> says what's in scope.
+    </p>
+
+    <h2>What an attacker controls</h2>
+    <p>
+      The input: any length up to the cap, any bytes, any nesting, any tag soup. Sometimes a selector or an XPath query too, when a program
+      passes a user's query straight through. What they can't do is run code inside your program, because nothing in Parsec runs scripts,
+      in any language, and that isn't planned.
+    </p>
+
+    <h2>What the HTML parser promises</h2>
+    <ul>
+      <li><strong>No memory unsafety:</strong> no out-of-bounds access, no use after free, no data race. It's safe Rust, with one <code>unsafe</code> block in the parser and its reasoning written beside it.</li>
+      <li><strong>No crash from depth:</strong> the page decides how deep the tree is, never how deep the call stack goes.</li>
+      <li><strong>No panic on malformed input:</strong> every string parses to a tree, as the HTML Standard requires.</li>
+      <li><strong>No unbounded time when you ask for a bound:</strong> give a parse a time budget and it returns an error instead of running on.</li>
+    </ul>
+    <p>
+      Node handles are ids into an arena that never frees or reuses a slot, so a node you kept after removing it reads as nothing rather
+      than as someone else's memory. The docs' <a href={`${docs}/security/`}>assurance case</a> goes through each weakness, what an attacker
+      would try and the evidence for the defence.
+    </p>
+
+    <h2>Limits you can set</h2>
+  </Prose>
+  <Table label="Limits for hostile input, by parser">
+    <table>
+      <thead><tr><th scope="col">Parser</th><th scope="col">Limits</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">HTML</th><td>A time budget per parse, a cap on input size, and a depth limit that flattens the tree as Chromium does.</td></tr>
+        <tr><th scope="row">JavaScript</th><td>A depth limit, 256 by default, past which it returns an error rather than overflowing the stack; a step budget; and an input cap checked before any work starts.</td></tr>
+        <tr><th scope="row">XML</th><td>Element depth, 2,048 by default; entity nesting, 16 by default and never past 64; expansion capped at 1 MiB plus 8 bytes per byte of input; and optional caps on steps and input size.</td></tr>
+        <tr><th scope="row">Selectors</th><td>Nesting inside a selector is capped at 32, and matching can be given a step limit.</td></tr>
+      </tbody>
+    </table>
+  </Table>
+  <Prose>
+    <p>
+      So a billion laughs, ten XML entities each referring to the last ten times, stops in milliseconds. So does a million nested{" "}
+      <code>((((</code> in a script. The docs' <a href={`${docs}/limits/`}>Limits and hostile input</a> page has the inputs
+      and the timings.
+    </p>
+
+    <h2>What keeps looking for mistakes</h2>
+    <ul>
+      <li><strong>Fuzzing every night,</strong> with eight targets across the HTML, CSS, JavaScript and XML parsers.</li>
+      <li><strong>Hostile-input tests,</strong> each added with the fix for an input found to be slow or crashing, and tests that fail if four times the input takes more than eight times as long.</li>
+      <li><strong>CodeQL</strong> on every pull request and every week.</li>
+      <li><strong>A recorded <a href={`${docs}/security-review/`}>security review</a></strong> of the parser.</li>
+    </ul>
+
+    <h2>How the project itself is protected</h2>
+    <p>
+      <code>main</code> changes only through reviewed pull requests that pass CI on Linux, macOS and Windows. Every GitHub Action is pinned
+      to a commit hash. Releases are tags signed by a maintainer's key, and the release workflow refuses any other. The crates rebuild
+      byte for byte, and the packages on crates.io, PyPI and npm are published through trusted publishing with attestations, not with a
+      token someone could leak.
+    </p>
+
+    <h2>What isn't covered yet</h2>
+    <p>
+      Linear time is tested for every hostile pattern found so far, not proven for every possible input. Until it is, if you parse pages
+      from strangers, set a time budget. A depth limit keeps the tree shallow, but it doesn't bound the time on its own.
+    </p>
+  </Prose>
+</InnerPage>

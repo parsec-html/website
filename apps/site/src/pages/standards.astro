@@ -1,0 +1,134 @@
+---
+import InnerPage from '../layouts/InnerPage.astro';
+import Prose from '../components/Prose.astro';
+import Table from '../components/Table.astro';
+import CodeBlock from '../components/CodeBlock.astro';
+import { getConformance, getBaselineDate, baselineUrl } from '../lib/data';
+import { suiteInfo, type SuiteInfo } from '../data/suites';
+
+const all = await getConformance();
+const updated = await getBaselineDate();
+const unknown = Object.keys(all).filter((name) => !suiteInfo[name]);
+if (unknown.length) throw new Error(`standards.astro: add these suites to src/data/suites.ts: ${unknown.join(', ')}`);
+
+const fmt = (n: number) => n.toLocaleString('en-GB');
+const order: SuiteInfo['component'][] = ['HTML', 'Selectors', 'XPath', 'CSS', 'JavaScript', 'XML', 'URL', 'Encoding'];
+const groups = order
+  .map((component) => ({
+    component,
+    suites: Object.entries(all)
+      .filter(([name]) => suiteInfo[name].component === component)
+      .map(([name, s]) => ({ name, s, info: suiteInfo[name] })),
+  }))
+  .filter((g) => g.suites.length > 0);
+const total = Object.values(all).reduce((sum, s) => sum + s.passed, 0);
+const date = updated.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const run = `git clone --recurse-submodules https://github.com/parsec-html/parsec
+cd parsec
+crates/parsec-xml/scripts/fetch-xmlconf.sh
+export CONFORMANCE_DIR="$PWD/target/conformance"
+cargo test --workspace
+cargo test -p parsec-xml --features xpath
+scripts/conformance-gate.sh conformance/baseline.json "$CONFORMANCE_DIR"`;
+---
+
+<InnerPage
+  page="standards"
+  heading="Tested against the standards"
+  lead={`${fmt(total)} tests pass across ${Object.keys(all).length} conformance suites. Every suite is below, with what fails and why, because a count without its failures isn't worth much.`}
+>
+  <Prose>
+    <p>
+      These counts are <a href={baselineUrl}>conformance/baseline.json</a> on Parsec's main branch, read when this page was built. It last
+      changed on {date}. A release can't ship if any suite passes fewer cases or fails more than this, and every pull request shows its own
+      counts against it. Skipped means the case can't run here at all, and each note says why.
+    </p>
+  </Prose>
+
+  {
+    groups.map((g) => (
+      <section aria-labelledby={`g-${g.component}`}>
+        <Prose>
+          <h2 id={`g-${g.component}`}>{g.component}</h2>
+        </Prose>
+        <Table label={`${g.component} conformance suites`}>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Suite</th>
+                <th scope="col">Data</th>
+                <th scope="col" class="n">Pass</th>
+                <th scope="col" class="n">Fail</th>
+                <th scope="col" class="n">Skipped</th>
+              </tr>
+            </thead>
+            <tbody>
+              {g.suites.map(({ name, s, info }) => (
+                <tr>
+                  <th scope="row">
+                    {info.label}
+                    <br />
+                    <code class="suite-id">{name}</code>
+                  </th>
+                  <td>
+                    <a href={info.sourceUrl}>{info.source}</a>
+                  </td>
+                  <td class="n">{fmt(s.passed)}</td>
+                  <td class="n">{fmt(s.failed)}</td>
+                  <td class="n">{fmt(s.skipped)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Table>
+        {g.suites.some(({ info }) => info.note) && (
+          <Prose>
+            <ul class="notes">
+              {g.suites
+                .filter(({ info }) => info.note)
+                .map(({ info }) => (
+                  <li>
+                    <strong>{info.label}.</strong> {info.note}
+                  </li>
+                ))}
+            </ul>
+          </Prose>
+        )}
+      </section>
+    ))
+  }
+
+  <Prose>
+    <h2 id="run-them">Run them yourself</h2>
+    <p>
+      Every suite runs in <code>cargo test</code>, the same way CI runs them. The W3C XML suite isn't in the repository, so a script fetches
+      its pinned release first. With <code>CONFORMANCE_DIR</code> set, each suite writes its counts to a file, and the gate script compares
+      them with the baseline the way a release does:
+    </p>
+  </Prose>
+  <CodeBlock code={run} lang="shell" class="run" />
+  <Prose>
+    <p>
+      The <a href="https://docs.parsec.tools/conformance/">Conformance</a> page in the docs pins the commit of every suite's
+      data and breaks each failure down further.
+    </p>
+  </Prose>
+</InnerPage>
+
+<style>
+  .suite-id {
+    color: var(--pc-muted);
+    font-size: 0.78rem;
+    font-weight: 400;
+  }
+
+  .notes {
+    color: var(--pc-muted);
+    font-size: 0.95rem;
+  }
+
+  .run {
+    max-width: 76ch;
+    margin-bottom: 24px;
+  }
+</style>

@@ -3,7 +3,8 @@ import Layout from '../layouts/Layout.astro';
 import CodeBlock from '../components/CodeBlock.astro';
 import hero from '../data/hero.json';
 import { pages, softwareSourceCode, repo } from '../lib/site';
-import { getVersions, getConformance, suite, baselineUrl } from '../lib/data';
+import { getVersions, getConformance, suite, baselineUrl, getCrateRows } from '../lib/data';
+import { crateRoles, reachPhrase } from '../data/crates';
 import { benchmarksSource, machine, htmlParse, selectors, javascript } from '../data/benchmarks';
 import { getStartedUrl, docsUrl } from '@parsec/brand/nav';
 
@@ -71,19 +72,13 @@ const components = [
   },
 ];
 
-// The crates and which of Parsec's own crates each one reaches, as
-// scripts/check-crate-deps.sh in the Parsec repository enforces in CI.
-const crates = [
-  { name: 'parsec-base', role: 'spans, line indexes, diagnostics and limits', uses: 'nothing at all' },
-  { name: 'parsec-web-core', role: 'the HTML parser and its tree', uses: 'no other Parsec crate' },
-  { name: 'parsec-url', role: 'URLs', uses: 'no other Parsec crate' },
-  { name: 'parsec-js', role: 'JavaScript', uses: 'parsec-base' },
-  { name: 'parsec-xml', role: 'XML', uses: 'parsec-base, and parsec-xpath with the xpath feature' },
-  { name: 'parsec-xpath', role: 'XPath 1.0', uses: 'parsec-web-core with the html feature' },
-  { name: 'parsec-web-css', role: 'CSS', uses: 'parsec-web-core with the cascade feature' },
-  { name: 'parsec-web-encoding', role: 'encodings', uses: 'parsec-web-core with the parse feature' },
-  { name: 'parsec-web', role: 'the one most people install', uses: 'core, CSS, encoding, URL and XPath together' },
-];
+// The crates and which of Parsec's own crates each may reach, read from
+// scripts/check-crate-deps.sh in the Parsec repository, which CI enforces.
+const crates = (await getCrateRows()).map((r) => ({
+  name: r.name,
+  role: crateRoles[r.name] ?? r.name,
+  uses: r.name === 'parsec-base' ? 'nothing at all' : reachPhrase(r.reaches),
+}));
 
 const rustExample = `let doc = parsec::parse("<title>Shop</title><p>Hello", false);
 assert_eq!(
@@ -151,8 +146,9 @@ const installs = [
       <h2 class="pc-h2" id="technologies-title">Six parsers, each in its own crate</h2>
       <p class="section-lead">
         Want CSS but not HTML? Take <code>parsec-web-css</code> with its default features off and you won't compile an HTML tokenizer. Every
-        number below is what Parsec's CI requires on its main branch today, read from{" "}
-        <a href={baselineUrl}>the baseline</a> when this page was built.
+        number below is from{" "}
+        <a href={baselineUrl}>the conformance baseline</a> on Parsec's main branch, read when this page was built. A release that does worse
+        on any suite doesn't ship.
       </p>
       <div class="table-wrap">
         <table class="components">
@@ -196,8 +192,8 @@ const installs = [
           <h3 class="pc-h3">Standards</h3>
           <p>
             {fmt(totalPassed)} tests pass across {suiteCount} conformance suites, from html5lib and test262 to the web-platform-tests. {cleanCount} of
-            those suites pass every test they run. The {withFailures.length} that don't are still in the baseline, so a regression fails CI
-            and a fix has to raise the count:
+            those suites pass every test they run. The {withFailures.length} that don't are in the baseline too, so a release can't
+            ship with more failures than these:
           </p>
           <ul class="failing">
             {
