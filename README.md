@@ -32,14 +32,19 @@ is what the review scripts below expect.
 ## Where the numbers come from
 
 Nothing on the site that can be measured is typed in by hand, with one
-exception, and that one says where it's from.
+exception, the benchmark figures, and each of those says where and when
+it's from.
 
 | What | From | When |
 | --- | --- | --- |
 | Package versions | the crates.io, PyPI and npm APIs | every build (`apps/site/src/lib/data.ts`) |
-| Conformance counts | `conformance/baseline.json` on Parsec's `main`, the counts CI requires | every build (`apps/site/src/lib/data.ts`) |
+| Conformance counts | `conformance/baseline.json` on Parsec's `main`, the counts a release must match or beat | every build (`apps/site/src/lib/data.ts`) |
 | The homepage's parse tree and errors | the published `parsec-web` package, parsing the example | every build (`apps/site/scripts/hero.mjs`) |
-| Benchmark figures | Parsec's [Benchmarks](https://github.com/parsec-html/parsec/wiki/Benchmarks) page, with date and machine | copied by hand into `apps/site/src/data/benchmarks.ts` |
+| Benchmark figures | Parsec's [Benchmarks](https://github.com/parsec-html/parsec/wiki/Benchmarks) and [Real-world benchmarks](https://github.com/parsec-html/parsec/wiki/Real-world-benchmarks) pages, with date and machine | copied by hand into `apps/site/src/data/benchmarks.ts` |
+| Each technology page's example | the first doc example in the crate's `lib.rs` at the released tag, which `cargo test` runs | every build (`getExample` in `apps/site/src/lib/data.ts`) |
+| Which crate may reach which | the rows of Parsec's `scripts/check-crate-deps.sh`, which CI enforces | every build (`getCrateRows`) |
+| When the baseline last changed | the GitHub API's last commit to `conformance/baseline.json` | every build (`getBaselineDate`) |
+| The roadmap and changelog pages | Parsec's `ROADMAP.md` and `CHANGELOG.md` on `main`, rendered | every build (`apps/site/src/content.config.ts`) |
 
 A fetch that fails fails the build, so a deploy never shows a number
 nobody checked. `hero.mjs` also fails the build if the parser stops
@@ -51,8 +56,12 @@ building the tree the page's words describe.
   `pages` in `apps/site/src/lib/site.ts`; that entry's title and
   description go in its head, and `src/pages/og/[...slug].png.ts` draws its
   social card from it. Data a page needs goes in `src/lib/data.ts` (fetched
-  at build) or `src/data/`. When the Technologies and Benchmarks pages
-  exist, point their entries in `packages/brand/src/nav.ts` at them.
+  at build) or `src/data/`. Most inner pages use `src/layouts/InnerPage.astro`,
+  which takes the page's key, and wide tables go in `src/components/Table.astro`
+  so they scroll on a phone. The six technology pages come from one route,
+  `src/pages/[tech].astro`, and `src/data/technologies.ts`. A conformance
+  suite new to Parsec's baseline fails the build until `src/data/suites.ts`
+  says what it is.
 - **Docs:** a page is a Markdown or MDX file in
   `apps/docs/src/content/docs/`, with a `title` and `description` in its
   frontmatter. Add its slug to `sidebar` in `apps/docs/astro.config.mjs`.

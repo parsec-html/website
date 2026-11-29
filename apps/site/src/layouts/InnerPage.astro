@@ -1,0 +1,44 @@
+---
+// An inner page: its head and social card from lib/site.ts, a breadcrumb
+// for search engines, the title block, and the content in a readable column.
+import Layout from './Layout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { pages, breadcrumbs } from '../lib/site';
+
+interface Props {
+  /** The page's key in `pages`. */
+  page: string;
+  /** The visible title, when it differs from the card's. */
+  heading: string;
+  lead?: string;
+  /** [name, path] pairs between Home and this page. */
+  trail?: [string, string][];
+  jsonLd?: Record<string, unknown>[];
+}
+
+const { page: key, heading, lead, trail = [], jsonLd = [] } = Astro.props;
+const page = pages[key];
+if (!page) throw new Error(`no entry for "${key}" in lib/site.ts`);
+const crumbs = breadcrumbs([...trail, [heading, page.path]]);
+---
+
+<Layout title={page.title} description={page.description} image={`/og/${key}.png`} jsonLd={[crumbs, ...jsonLd]}>
+  <PageHeader title={heading} lead={lead}><slot name="header" /></PageHeader>
+  <div class="pc-container inner">
+    <slot />
+  </div>
+</Layout>
+
+<style>
+  .inner {
+    padding-bottom: clamp(72px, 10vw, 128px);
+  }
+
+  .inner :global(.prose) {
+    max-width: 76ch;
+  }
+
+  .inner :global(.prose h2:first-child) {
+    margin-top: 0;
+  }
+</style>

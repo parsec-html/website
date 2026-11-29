@@ -22,6 +22,23 @@ mkdirSync(out, { recursive: true });
 
 const pages = [
   ['home', `${siteBase}/`],
+  ['technologies', `${siteBase}/technologies/`],
+  ['html', `${siteBase}/html/`],
+  ['css', `${siteBase}/css/`],
+  ['javascript', `${siteBase}/javascript/`],
+  ['xml', `${siteBase}/xml/`],
+  ['url', `${siteBase}/url/`],
+  ['encoding', `${siteBase}/encoding/`],
+  ['benchmarks', `${siteBase}/benchmarks/`],
+  ['benchmarks-methodology', `${siteBase}/benchmarks/methodology/`],
+  ['parsec-vs-lexbor', `${siteBase}/parsec-vs-lexbor/`],
+  ['standards', `${siteBase}/standards/`],
+  ['architecture', `${siteBase}/architecture/`],
+  ['security', `${siteBase}/security/`],
+  ['netweir', `${siteBase}/netweir/`],
+  ['roadmap', `${siteBase}/roadmap/`],
+  ['changelog', `${siteBase}/changelog/`],
+  ['contributing', `${siteBase}/contributing/`],
   // Lighthouse refuses a 404 response, so the page is fetched by its file name.
   ['404', `${siteBase}/404.html`],
   ['docs-home', `${docsBase}/`],

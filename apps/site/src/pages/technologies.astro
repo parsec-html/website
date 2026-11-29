@@ -1,0 +1,76 @@
+---
+import InnerPage from '../layouts/InnerPage.astro';
+import Prose from '../components/Prose.astro';
+import { technologies } from '../data/technologies';
+import { getVersions } from '../lib/data';
+
+const { crates } = await getVersions();
+const md = (line: string) => line.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/`([^`]+)`/g, '<code>$1</code>');
+---
+
+<InnerPage
+  page="technologies"
+  heading="Six parsers, one crate each"
+  lead="Take the one you need. Each language has its own crate, its own tree and its own way of handling mistakes, and none of them drags in the others."
+>
+  <ul class="techs" role="list">
+    {
+      technologies.map((t) => (
+        <li class="tech">
+          <h2 class="pc-h3">
+            <a href={`/${t.slug}/`}>{t.name}</a>
+          </h2>
+          <p set:html={md(t.lead)} />
+          <p class="meta">
+            <code>{t.crate}</code> {crates}
+          </p>
+        </li>
+      ))
+    }
+  </ul>
+
+  <Prose>
+    <h2>Which one do I add?</h2>
+    <p>
+      Most people want <code>parsec-web</code>. It's the HTML parser with selectors, XPath, encodings and URLs switched on, and it's what
+      the Python, JavaScript and C packages are built from. The others are for when you need one language and nothing else: CSS syntax
+      without an HTML tokenizer, say, or a JavaScript parser for a build tool.
+    </p>
+    <p>
+      Every crate is released together, at the same version, and none reaches a Parsec crate it isn't allowed to. CI checks that on every
+      change; <a href="/architecture/">Architecture</a> has the rules.
+    </p>
+  </Prose>
+</InnerPage>
+
+<style>
+  .techs {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    gap: 16px;
+    margin: 0 0 56px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tech {
+    padding: 22px 24px;
+    border: 1px solid var(--pc-border);
+    border-radius: var(--pc-radius-lg);
+    background: var(--pc-surface);
+  }
+
+  .tech h2 a {
+    color: var(--pc-text-strong);
+    text-decoration-color: var(--pc-accent-line);
+  }
+
+  .tech p {
+    margin: 10px 0 0;
+    color: var(--pc-muted);
+  }
+
+  .tech .meta {
+    font-size: 0.85rem;
+  }
+</style>

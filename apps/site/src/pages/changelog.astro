@@ -1,0 +1,34 @@
+---
+import { getEntry, render } from 'astro:content';
+import InnerPage from '../layouts/InnerPage.astro';
+import Prose from '../components/Prose.astro';
+import { repo } from '../lib/site';
+
+const entry = await getEntry('repo', 'changelog');
+if (!entry) throw new Error('changelog.astro: the repo collection has no changelog entry');
+const { Content } = await render(entry);
+---
+
+<InnerPage page="changelog" heading="Changelog" lead="Every change people using Parsec would notice, newest first. This is its CHANGELOG.md, read from the main branch when the page was built.">
+  <Prose class="repo-md">
+    <Content />
+  </Prose>
+  <p class="source">Source: <a href={`${repo}/blob/main/${entry.data.path}`}>{entry.data.path}</a> on GitHub.</p>
+</InnerPage>
+
+<style>
+  .source {
+    color: var(--pc-muted);
+    font-size: 0.9rem;
+  }
+
+  .repo-md :global(.table-scroll) {
+    max-width: 100%;
+    margin: 0 0 1.4em;
+    overflow-x: auto;
+  }
+
+  .repo-md :global(.table-scroll table) {
+    margin: 0;
+  }
+</style>

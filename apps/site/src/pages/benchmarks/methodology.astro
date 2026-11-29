@@ -1,0 +1,104 @@
+---
+import InnerPage from '../../layouts/InnerPage.astro';
+import Prose from '../../components/Prose.astro';
+import Table from '../../components/Table.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+import { benchmarksSource, realWorldSource, machine } from '../../data/benchmarks';
+
+const bench = 'https://github.com/parsec-html/parsec/blob/main/bench';
+const run = `git clone --recurse-submodules https://github.com/parsec-html/parsec
+cd parsec
+bench/fetch-pages.sh
+cargo run --release --manifest-path bench/Cargo.toml`;
+---
+
+<InnerPage
+  page="benchmarksMethodology"
+  heading="How it's measured"
+  lead="A benchmark you can't rerun is a claim. Here's what goes into these, so you can check them."
+  trail={[['Benchmarks', '/benchmarks/']]}
+>
+  <Prose>
+    <h2>The machine</h2>
+    <p>
+      Every published run so far is on {machine}, with Rust 1.100. One machine is one machine: yours will give different numbers, and
+      the ratios between parsers are what should hold. Each table on the <a href={benchmarksSource}>Benchmarks</a> page opens with the
+      versions and the commit it ran at.
+    </p>
+
+    <h2>The parsers</h2>
+  </Prose>
+  <Table label="Parsers and versions compared">
+    <table>
+      <thead><tr><th scope="col">Parser</th><th scope="col">Version</th><th scope="col">How it's built and called</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Lexbor</th><td>3.0.1</td><td>A git submodule at its release tag, built by CMake with its own Release flags (<code>-O2</code>), as a static library.</td></tr>
+        <tr><th scope="row">html5ever</th><td>0.40.1</td><td>Building <code>markup5ever_rcdom</code>'s <code>RcDom</code>, the tree its own project tests with.</td></tr>
+        <tr><th scope="row">Ada</th><td>4.0.0</td><td>The URL parser in Node.js, compiled at <code>-O3</code> with <code>NDEBUG</code>, its base parsed once, as the others' are.</td></tr>
+        <tr><th scope="row">cssparser</th><td>0.38</td><td>Servo's CSS tokenizer and parser, given the least work a caller would ask of it.</td></tr>
+        <tr><th scope="row">oxc_parser</th><td>0.157.0</td><td>A fresh allocator each parse, comments kept, as Parsec keeps them.</td></tr>
+        <tr><th scope="row">swc_ecma_parser</th><td>47.0.0</td><td>With no comment store, the least it can be asked to do.</td></tr>
+      </tbody>
+    </table>
+  </Table>
+  <Prose>
+    <p>
+      Each parser gets the same input, already in memory, in the same process. Where one does less work than another, such as swc keeping
+      no comments or Lexbor parsing CSS values the others don't, the Benchmarks page says so beside the table.
+    </p>
+
+    <h2>The inputs</h2>
+    <ul>
+      <li>
+        <strong>Thirteen real pages:</strong> Internet Archive snapshots, fetched raw and checked against the SHA-256 hashes in{" "}
+        <a href={`${bench}/pages.txt`}><code>bench/pages.txt</code></a>. The repository holds their addresses, never the pages.
+      </li>
+      <li>
+        <strong>1,731 production pages:</strong> one day's crawl by Netweir's harness, home pages from a Tranco top-sites list and inner
+        pages picked by hand for articles, docs, forums, shops and legacy encodings.{" "}
+        <a href={`${bench}/realworld.tsv`}><code>bench/realworld.tsv</code></a> lists each URL and the hash of its body.
+      </li>
+      <li><strong>Hostile inputs:</strong> eight, from <code>crates/parsec/examples/hostile.rs</code>, each in its own process with a two-minute limit, so a hang shows up as a hang.</li>
+      <li><strong>The final boss:</strong> 1,000 pages generated from a seed. The same seed gives the same bytes, and the bench prints a fingerprint so you can check yours match.</li>
+      <li><strong>Stylesheets and scripts:</strong> pinned in <code>bench/stylesheets.txt</code> and <code>bench/scripts.txt</code>, fetched and checked against their hashes.</li>
+    </ul>
+
+    <h2>Timing</h2>
+    <p>
+      For the in-memory tables, each parse gets three warm-up runs, then the median of at least 30; small pages get more, up to half a
+      second's worth. Freeing the result isn't timed. MB/s is the input's size over that median, and a total is all the bytes over the sum
+      of the medians, so big pages weigh most.
+    </p>
+    <p>
+      The production pages are different on purpose: each is parsed once per run, the way a crawler meets it, in three runs with a
+      different parser first each time, after waiting for the machine's load average to drop below 3. A page's time is its median over
+      the three. Expect that table to be noisier on small pages. The <a href={realWorldSource}>Real-world benchmarks</a> page has the
+      details.
+    </p>
+
+    <h2>Memory</h2>
+    <p>
+      Peak memory in the in-memory tables is how far the heap grew while one document was built and held. The bench's allocator counts
+      every allocation, and Lexbor's <code>malloc</code> family is routed through the same allocator, so all three are counted the same way.
+      Lexbor reserves memory pools up front, which is part of why its small pages look large. The production run and the final boss report
+      each process's peak resident memory instead.
+    </p>
+
+    <h2 id="run-it">Run it yourself</h2>
+  </Prose>
+  <CodeBlock code={run} lang="shell" label="about five minutes for the HTML tables" class="run" />
+  <Prose>
+    <p>
+      You need CMake and a C compiler for Lexbor, and a C++20 compiler for Ada. Name pages to run only those, by any part of their name, and
+      run on a quiet machine: a build or a browser in the background moves these numbers by a fifth or more. The first line of the output
+      names the versions and the machine, so paste it whole when you send it to me.
+    </p>
+  </Prose>
+</InnerPage>
+
+<style>
+  .run {
+    max-width: 76ch;
+    margin-bottom: 24px;
+  }
+</style>
