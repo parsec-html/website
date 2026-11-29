@@ -1,9 +1,9 @@
 // Benchmark figures the homepage quotes. They come from runs published on
-// Parsec's Benchmarks page, which has the commands, the corpus and every
+// Parsec's Benchmarks docs page, which has the commands, the corpus and every
 // per-page row; each figure here keeps its date, machine and source.
-// shortcut: copied by hand from the Benchmarks page, not generated; when the
+// shortcut: copied by hand from the Benchmarks docs page, not generated; when the
 // bench writes machine-readable results, load them instead.
-export const benchmarksSource = 'https://github.com/parsec-html/parsec/wiki/Benchmarks';
+export const benchmarksSource = 'https://docs.parsec.tools/benchmarks/';
 
 export const machine = 'an Apple M2 Max (12 cores, 32 GB), macOS 26.7';
 
@@ -36,9 +36,9 @@ export const javascript = {
 
 // The figures below feed /benchmarks/ and /parsec-vs-lexbor/. Same caveat:
 // shortcut: copied by hand from the Benchmarks and Real-world benchmarks
-// pages on the wiki, each with the date of its run; replace with the
+// docs pages, each with the date of its run; replace with the
 // bench's own output once it writes machine-readable results.
-export const realWorldSource = 'https://github.com/parsec-html/parsec/wiki/Real-world-benchmarks';
+export const realWorldSource = 'https://docs.parsec.tools/real-world-benchmarks/';
 
 export const realWorld = {
   date: '21 November 2026',

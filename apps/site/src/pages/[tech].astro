@@ -88,7 +88,7 @@ const md = (line: string) => line.replace(/&/g, '&amp;').replace(/</g, '&lt;').r
     <h2>Where it stops</h2>
     <ul>{t.limits.map((line) => <li set:html={md(line)} />)}</ul>
     <p>
-      The <a href={t.wiki}>{t.name} page on the wiki</a> goes through the API, the limits and the conformance details in full.
+      The <a href={t.docs}>{t.name} page in the docs</a> goes through the API, the limits and the conformance details in full.
     </p>
   </Prose>
 </InnerPage>

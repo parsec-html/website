@@ -4,7 +4,7 @@ import Prose from '../components/Prose.astro';
 import Table from '../components/Table.astro';
 import { repo } from '../lib/site';
 
-const wiki = 'https://github.com/parsec-html/parsec/wiki';
+const docs = 'https://docs.parsec.tools';
 ---
 
 <InnerPage
@@ -37,7 +37,7 @@ const wiki = 'https://github.com/parsec-html/parsec/wiki';
     </ul>
     <p>
       Node handles are ids into an arena that never frees or reuses a slot, so a node you kept after removing it reads as nothing rather
-      than as someone else's memory. The wiki's <a href={`${wiki}/Security`}>assurance case</a> goes through each weakness, what an attacker
+      than as someone else's memory. The docs' <a href={`${docs}/security/`}>assurance case</a> goes through each weakness, what an attacker
       would try and the evidence for the defence.
     </p>
 
@@ -57,7 +57,7 @@ const wiki = 'https://github.com/parsec-html/parsec/wiki';
   <Prose>
     <p>
       So a billion laughs, ten XML entities each referring to the last ten times, stops in milliseconds. So does a million nested{" "}
-      <code>((((</code> in a script. The wiki's <a href={`${wiki}/Limits-and-hostile-input`}>Limits and hostile input</a> page has the inputs
+      <code>((((</code> in a script. The docs' <a href={`${docs}/limits/`}>Limits and hostile input</a> page has the inputs
       and the timings.
     </p>
 
@@ -66,7 +66,7 @@ const wiki = 'https://github.com/parsec-html/parsec/wiki';
       <li><strong>Fuzzing every night,</strong> with eight targets across the HTML, CSS, JavaScript and XML parsers.</li>
       <li><strong>Hostile-input tests,</strong> each added with the fix for an input found to be slow or crashing, and tests that fail if four times the input takes more than eight times as long.</li>
       <li><strong>CodeQL</strong> on every pull request and every week.</li>
-      <li><strong>A recorded <a href={`${wiki}/Security-review`}>security review</a></strong> of the parser.</li>
+      <li><strong>A recorded <a href={`${docs}/security-review/`}>security review</a></strong> of the parser.</li>
     </ul>
 
     <h2>How the project itself is protected</h2>

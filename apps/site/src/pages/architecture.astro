@@ -8,7 +8,7 @@ import { crateRoles, reachPhrase } from '../data/crates';
 const rows = await getCrateRows();
 const missing = rows.filter((r) => !crateRoles[r.name]).map((r) => r.name);
 if (missing.length) throw new Error(`architecture.astro: add a role for ${missing.join(', ')} in src/data/crates.ts`);
-const wiki = 'https://github.com/parsec-html/parsec/wiki/Architecture';
+const docsPage = 'https://docs.parsec.tools/architecture/';
 ---
 
 <InnerPage
@@ -83,7 +83,7 @@ const wiki = 'https://github.com/parsec-html/parsec/wiki/Architecture';
       else, and a parser fix lands in Parsec first.
     </p>
     <p>
-      The wiki's <a href={wiki}>Architecture</a> page follows a parse from the call to the finished tree, file by file, and shows how a
+      The docs' <a href={docsPage}>Architecture</a> page follows a parse from the call to the finished tree, file by file, and shows how a
       document is laid out in memory.
     </p>
   </Prose>

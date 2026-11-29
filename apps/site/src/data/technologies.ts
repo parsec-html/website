@@ -21,8 +21,8 @@ export interface Technology {
   bindings: string;
   /** Baseline suite names, with how a reader would say them. */
   suites: [string, string][];
-  /** The wiki page that goes deeper, until the docs site has one. */
-  wiki: string;
+  /** The docs page that goes deeper. */
+  docs: string;
 }
 
 export const technologies: Technology[] = [
@@ -62,7 +62,7 @@ export const technologies: Technology[] = [
       ['wpt-css-selectors', 'web-platform-tests CSS selectors'],
       ['wpt-declarative-shadow-dom', 'web-platform-tests declarative shadow DOM'],
     ],
-    wiki: 'https://github.com/parsec-html/parsec/wiki/Parsing',
+    docs: 'https://docs.parsec.tools/html/parsing/',
   },
   {
     slug: 'css',
@@ -96,7 +96,7 @@ export const technologies: Technology[] = [
       ['wpt-computed-values', 'web-platform-tests computed values'],
       ['wpt-cascade', 'web-platform-tests cascade'],
     ],
-    wiki: 'https://github.com/parsec-html/parsec/wiki/CSS',
+    docs: 'https://docs.parsec.tools/css/',
   },
   {
     slug: 'javascript',
@@ -123,7 +123,7 @@ export const technologies: Technology[] = [
     ],
     bindings: 'Parsing and page state work from Python, JavaScript and C as well.',
     suites: [['test262-parse', 'test262, parsing']],
-    wiki: 'https://github.com/parsec-html/parsec/wiki/JavaScript',
+    docs: 'https://docs.parsec.tools/javascript/',
   },
   {
     slug: 'xml',
@@ -152,7 +152,7 @@ export const technologies: Technology[] = [
       ['xmlconf', 'W3C XML conformance'],
       ['libxml2-xpath-documents', 'libxml2 XPath over documents'],
     ],
-    wiki: 'https://github.com/parsec-html/parsec/wiki/XML',
+    docs: 'https://docs.parsec.tools/xml/',
   },
   {
     slug: 'url',
@@ -183,7 +183,7 @@ export const technologies: Technology[] = [
       ['wpt-url-idna-removed', 'web-platform-tests IDNA, removed cases'],
       ['unicode-normalization', 'Unicode normalization'],
     ],
-    wiki: 'https://github.com/parsec-html/parsec/wiki/URL',
+    docs: 'https://docs.parsec.tools/url/',
   },
   {
     slug: 'encoding',
@@ -217,6 +217,6 @@ export const technologies: Technology[] = [
       ['streaming-html5lib-encoding', 'streamed in pieces, html5lib pages'],
       ['streaming-wpt-legacy-multi-byte', 'streamed in pieces, web-platform-tests pages'],
     ],
-    wiki: 'https://github.com/parsec-html/parsec/wiki/Encoding',
+    docs: 'https://docs.parsec.tools/encoding/',
   },
 ];

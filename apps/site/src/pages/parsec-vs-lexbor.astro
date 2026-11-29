@@ -4,11 +4,11 @@ import Prose from '../components/Prose.astro';
 import Table from '../components/Table.astro';
 import { htmlParse, selectors, realWorld, hostile, machine } from '../data/benchmarks';
 
-const compare = 'https://github.com/parsec-html/parsec/wiki/Comparison-with-Lexbor';
+const compare = 'https://docs.parsec.tools/comparison-with-lexbor/';
 const lexbor = 'https://github.com/lexbor/lexbor/blob/145872a2e5d6c22d923afcd3c386a21e59f9a0e2';
 const x = (a: number, b: number) => (a / b).toFixed(2);
 
-// What each library has, from the wiki's module-by-module comparison,
+// What each library has, from the docs' module-by-module comparison,
 // which links every Lexbor claim to its source at commit 145872a.
 const rows: [string, string, string][] = [
   ['Parses HTML by the WHATWG standard, whole, in fragments or in chunks', 'Yes', 'Yes'],
@@ -89,7 +89,7 @@ const rows: [string, string, string][] = [
     <h2>Moving from Lexbor or selectolax</h2>
     <p>
       If you use Lexbor through selectolax, Parsec's Python package keeps selectolax's API, so the calls you already make keep their names.
-      The wiki's <a href="https://github.com/parsec-html/parsec/wiki/Moving-from-Lexbor">Moving from Lexbor</a> page maps the C API call by
+      The docs' <a href="https://docs.parsec.tools/moving-from-lexbor/">Moving from Lexbor</a> page maps the C API call by
       call.
     </p>
   </Prose>
