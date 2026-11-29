@@ -43,7 +43,12 @@ export function collectHashes(dir) {
   const styles = new Set();
   const attributes = new Set();
   for (const path of htmlFiles(dir)) {
-    const html = readFileSync(path, 'utf8');
+    // Expressive Code copies each code block's source, unescaped, into a
+    // data-code attribute, so a block showing a <script> or <style> would
+    // otherwise be hashed as if the page ran it.
+    // shortcut: drops every double-quoted data-* value; a real HTML parse
+    // would be exact, if markup ever hides in an attribute another way.
+    const html = readFileSync(path, 'utf8').replace(/\sdata-[\w-]+="[^"]*"/g, '');
     for (const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
       const attrs = match[1];
       if (/\bsrc\s*=/i.test(attrs)) continue;

@@ -1,0 +1,9 @@
+flowchart TD
+    call["parse_with(html, options)"] --> size{"html.len() over MAX_INPUT?"}
+    size -->|"yes"| large["Err(ParseError::TooLarge)"]
+    size -->|"no"| clock["Start the clock, if options.budget is set"]
+    clock --> run["Tokenize and build the tree"]
+    run --> check{"Deadline passed?<br/>checked every 4,096 steps"}
+    check -->|"no, more input"| run
+    check -->|"yes"| timeout["Err(ParseError::Timeout)<br/>the partial tree is dropped"]
+    check -->|"no, input finished"| ok["Ok(Document)"]

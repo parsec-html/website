@@ -1,0 +1,20 @@
+flowchart LR
+    m0["M0<br/>Foundations"] --> m1["M1<br/>Proof"]
+    m1 --> m2["M2<br/>HTML"]
+    m2 --> m3["M3<br/>Selectors"]
+    m3 --> m4["M4<br/>Every way in"]
+    m4 --> m5["M5<br/>Encoding"]
+    m5 --> m6["M6<br/>URL"]
+    m6 --> m7["M7<br/>CSS"]
+    m7 --> m8["M8<br/>XPath"]
+    m4 ==>|"M1 to M4 done, and ahead<br/>on every page in the corpus"| rel(["0.1.0"])
+    m8 --> m15["M15<br/>One toolkit"]
+    m15 --> m9["M9<br/>JS tokens"]
+    m9 --> m10["M10<br/>JS syntax tree"]
+    m10 --> m11["M11<br/>JS scope"]
+    m10 --> m12["M12<br/>Data from scripts"]
+    m11 --> m13["M13<br/>JS diagnostics"]
+    m15 --> m14["M14<br/>XML"]
+    m10 --> m16["M16<br/>Every binding"]
+    m14 --> m16
+    m10 ==> r3(["0.3.0"])

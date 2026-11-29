@@ -1,0 +1,11 @@
+sequenceDiagram
+    participant T as Tokenizer
+    participant B as TreeBuilder, the Sink
+    T->>B: start_tag(p)
+    B-->>T: None, so keep reading markup
+    T->>B: text(Hi), a slice of the input
+    T->>B: start_tag(title)
+    B-->>T: Some(Rcdata), so tags are text now
+    T->>B: text(a), then the b tag as plain text
+    T->>B: end_tag(title), which ends RCDATA
+    T->>B: eof()
