@@ -1,0 +1,5 @@
+flowchart LR
+    A["Untrusted page (HTML text)"] -->|"parse, parse_with, parse_fragment"| P["Parsec"]
+    S["Selector text (untrusted if the program passes it on)"] -->|"SelectorList::parse"| P
+    E["Edits (the program's own calls)"] -->|"set_attr, append, insert_before, ..."| P
+    P --> D["Document: owned data, no unsafe access from outside"]

@@ -1,0 +1,17 @@
+flowchart BT
+  base["parsec-base<br/>spans · line index · diagnostics · limits"]
+  core["parsec-web-core<br/>HTML tokenizer, tree builder, DOM, selectors, serializer"]
+  enc["parsec-web-encoding<br/>sniffing, 40 encodings"]
+  css["parsec-web-css<br/>CSS syntax, values, cascade"]
+  url["parsec-url<br/>WHATWG URL, IDNA"]
+  xpath["parsec-xpath<br/>XPath 1.0"]
+  js["parsec-js<br/>lexer, parser, AST, scope"]
+  xml["parsec-xml<br/>XML 1.0, Namespaces"]
+  html["parsec-web<br/>the package most people install"]
+  enc -. parse .-> core
+  css -. cascade .-> core
+  xpath -. html .-> core
+  html --> core & enc & css & url & xpath
+  js --> base
+  xml --> base
+  xml -. xpath .-> xpath
