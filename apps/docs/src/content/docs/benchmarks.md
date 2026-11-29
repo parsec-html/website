@@ -3,10 +3,10 @@ title: Benchmarks
 description: "Parsec against Lexbor's own C and html5ever, in one process, on the same strings."
 ---
 
-Parsec against Lexbor's own C and html5ever, in one process, on the same strings. On 13 real pages Parsec parses 1.5 times as many megabytes a second as Lexbor, is ahead on every page, and holds less memory on each. Over the same pages its selectors are 3.2 times as fast as Lexbor's. On the links in those pages, its URL parser is 2.28 times as fast as Lexbor's and 1.33 times as fast as Ada's. On real stylesheets it tokenizes 1.85 times as fast as Lexbor's CSS module and parses 1.9 times as fast, and parses 1.08 times as fast as Servo's cssparser. Its JavaScript parser is 1.05 times as fast as oxc's and 2.6 times as fast as swc's over its corpus, with less memory than either, though oxc is still ahead on the smallest inline scripts; its lexer alone is 1.06 times as fast as swc's and 0.61 times as fast as oxc's. It's ahead on all eight hostile inputs too, and they're in the tables below with the rest.
+Parsec against Lexbor's own C and html5ever, in one process, on the same strings. On 13 real pages Parsec parses 1.5 times as many megabytes a second as Lexbor and is ahead on every page, though it holds more memory than Lexbor on four of them. Over the same pages its selectors are 2.9 times as fast as Lexbor's. On the links in those pages, its URL parser is 2.3 times as fast as Lexbor's and level with Ada's. On real stylesheets it tokenizes 1.6 times as fast as Lexbor's CSS module and parses 1.9 times as fast, and parses 1.12 times as fast as Servo's cssparser. Its JavaScript parser is 1.04 times as fast as oxc's and 2.4 times as fast as swc's over its corpus, though oxc is still ahead on ten of the sources, nine of them inline scripts. Its lexer alone is 1.06 times as fast as oxc's and 1.85 times swc's. It's ahead on all eight hostile inputs too.
 
 :::note
-These are one machine's numbers: an Apple M2 Max (12 cores, 32 GB), macOS 26.7, Rust 1.100, on 15 November 2026, Parsec at the commit that added `bench/` for the parse tables, and with netweir-html at 6034a8e synced in for the selector table. Run it on yours: it takes about five minutes.
+The summary above, and every figure on [parsec.tools](https://parsec.tools/benchmarks/), comes from one run on 29 November 2026: an Apple M2 Max (12 cores, 32 GB), macOS 26.7.3, Rust 1.100, Parsec at 72d32f0, with the one-minute load between 1.8 and 3.2 as each mode finished. Its figures are in [`bench/results/2026-11-29-m2-max/`](https://github.com/parsec-html/parsec/tree/main/bench/results/2026-11-29-m2-max). The sections below keep the full tables of the runs they were first published with, each with its own date, so where Parsec has changed since, their numbers differ from the summary. Run it on yours: it takes about five minutes.
 :::
 
 ## The method
@@ -646,6 +646,16 @@ cargo run --release --manifest-path bench/Cargo.toml
 You need CMake and a C compiler for Lexbor, and a C++20 compiler for Ada. `bench/fetch-pages.sh` fetches the stylesheets for the CSS table too. Name pages to run only those, by any part of their name: `cargo run --release --manifest-path bench/Cargo.toml -- wikipedia "shop 1 MB"`. Run it on a quiet machine: a build or a browser in the background moves these numbers by a fifth or more.
 
 The table's first line names the versions and the machine. `bench/fetch-pages.sh --print` prints the hashes of what it downloaded, for adding a page to `bench/pages.txt`.
+
+Add `--json PATH` to any of these, `boss`, `realworld`, `js` and the rest included, and the bench also writes every figure it printed to PATH as JSON, with the machine, the load average, the commit and each parser's version. `bench/results/<date>-<machine>/` keeps one file a mode, and parsec.tools reads the newest of those directories when it's built. To publish a new run, run each mode with `--json` into a new directory and commit it:
+
+```sh
+D=bench/results/$(date -u +%F)-m2-max
+mkdir -p $D
+B="cargo run --release --manifest-path bench/Cargo.toml --"
+$B --json $D/pages.json
+for mode in encoding js js-lex boss realworld; do $B $mode --json $D/${mode/encoding/decode}.json; done
+```
 
 ## Netweir's end-to-end number
 

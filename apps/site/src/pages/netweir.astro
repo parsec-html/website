@@ -1,7 +1,9 @@
 ---
 import InnerPage from '../layouts/InnerPage.astro';
 import Prose from '../components/Prose.astro';
-import { realWorld, realWorldSource } from '../data/benchmarks';
+import { benchmarks, realWorldSource } from '../data/benchmarks';
+
+const { realWorld } = await benchmarks();
 
 const netweir = 'https://github.com/netweir/netweir';
 ---
@@ -41,7 +43,7 @@ const netweir = 'https://github.com/netweir/netweir';
     <h2>The same pages, as a benchmark</h2>
     <p>
       One day's crawl of that list, {realWorld.pages.toLocaleString('en-GB')} pages that came back as HTML, is also the real-world
-      benchmark: Parsec at {realWorld.parsec.mbs} MB/s, Lexbor at {realWorld.lexbor.mbs}, neither crashing on any page. The{" "}
+      benchmark: Parsec at {realWorld.parsec.mbs} MB/s, Lexbor at {realWorld.lexbor.mbs}{realWorld.parsec.failures + realWorld.lexbor.failures === 0 ? ', neither crashing on any page' : ''}. The{" "}
       <a href={realWorldSource}>Real-world benchmarks</a> page has the method, and the repository keeps the list of URLs and hashes,
       never the pages, which belong to their sites.
     </p>

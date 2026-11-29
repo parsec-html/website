@@ -2,22 +2,14 @@
 import InnerPage from '../../layouts/InnerPage.astro';
 import Prose from '../../components/Prose.astro';
 import Table from '../../components/Table.astro';
-import {
-  benchmarksSource,
-  realWorldSource,
-  machine,
-  htmlParse,
-  selectors,
-  javascript,
-  realWorld,
-  finalBoss,
-  hostile,
-  urls,
-  css,
-  decoding,
-  jsLexer,
-  jsSmallScripts,
-} from '../../data/benchmarks';
+import { benchmarks, benchmarksSource, realWorldSource, resultsUrl } from '../../data/benchmarks';
+
+const { machine, htmlParse, selectors, javascript, realWorld, finalBoss, hostile, urls, css, decoding, jsLexer, jsSmallScripts } =
+  await benchmarks();
+const words = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen'];
+const count = (n: number) => words[n] ?? String(n);
+const ofAll = (n: number, of: number) => (n === of ? (of === 2 ? 'both' : `all ${count(of)}`) : `${count(n)} of the ${count(of)}`);
+const list = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`);
 
 const x = (a: number, b: number) => (a / b).toFixed(2);
 const fmt = (n: number) => n.toLocaleString('en-GB');
@@ -32,32 +24,38 @@ const fmt = (n: number) => n.toLocaleString('en-GB');
     <p>
       Every figure here is a project benchmark: I ran it, on {machine}, and nobody independent has checked it yet. Each section says when
       it ran. The full tables, every page and the raw output are on the <a href={benchmarksSource}>Benchmarks</a> and{" "}
-      <a href={realWorldSource}>Real-world benchmarks</a> pages, and <a href="/benchmarks/methodology/">How it's measured</a> has the method.
+      <a href={realWorldSource}>Real-world benchmarks</a> pages, the raw figures are in <a href={resultsUrl}>bench/results</a>, and{" "}
+      <a href="/benchmarks/methodology/">How it's measured</a> has the method.
       Where Parsec loses, it's here too.
     </p>
 
-    <h2 id="real-pages">Thirteen real pages</h2>
+    <h2 id="real-pages">{count(htmlParse.pages).replace(/^./, (c) => c.toUpperCase())} real pages</h2>
     <p>
       Snapshots of Wikipedia, MDN, GitHub, the BBC, Hacker News, Stack Overflow, the Python docs, the New York Times, Reddit, eBay and the
       HTML Standard, {htmlParse.megabytes} MB in all, parsed from memory with scripting off. Run on {htmlParse.date}.
     </p>
   </Prose>
-  <Table label="HTML parsing speed on 13 real pages">
+  <Table label={`HTML parsing speed on ${htmlParse.pages} real pages`}>
     <table>
       <thead>
         <tr><th scope="col">Parser</th><th scope="col" class="n">MB/s</th><th scope="col" class="n">Parsec vs</th></tr>
       </thead>
       <tbody>
         <tr><th scope="row">Parsec</th><td class="n">{htmlParse.parsec}</td><td class="n"></td></tr>
-        <tr><th scope="row">Lexbor 3.0.1</th><td class="n">{htmlParse.lexbor}</td><td class="n">{x(htmlParse.parsec, htmlParse.lexbor)}×</td></tr>
-        <tr><th scope="row">html5ever 0.40.1</th><td class="n">{htmlParse.html5ever}</td><td class="n">{x(htmlParse.parsec, htmlParse.html5ever)}×</td></tr>
+        <tr><th scope="row">Lexbor {htmlParse.lexborVersion}</th><td class="n">{htmlParse.lexbor}</td><td class="n">{x(htmlParse.parsec, htmlParse.lexbor)}×</td></tr>
+        <tr><th scope="row">html5ever {htmlParse.html5everVersion}</th><td class="n">{htmlParse.html5ever}</td><td class="n">{x(htmlParse.parsec, htmlParse.html5ever)}×</td></tr>
       </tbody>
     </table>
   </Table>
   <Prose>
     <p>
-      Parsec is ahead on all thirteen and holds less memory than Lexbor on every one. It doesn't on memory against html5ever, though: on
-      BBC News, the New York Times, Reddit and eBay, html5ever's tree is smaller.
+      Parsec is ahead on {ofAll(htmlParse.aheadOn, htmlParse.pages)} and holds less memory than Lexbor on{" "}
+      {htmlParse.lessMemoryThanLexbor === htmlParse.pages ? 'every one' : `${count(htmlParse.lessMemoryThanLexbor)} of them`}.
+      {htmlParse.html5everSmaller.length > 0 && (
+        <>
+          {" "}It doesn't always win on memory against html5ever, though: on {list(htmlParse.html5everSmaller)}, html5ever's tree is smaller.
+        </>
+      )}
     </p>
 
     <h2 id="real-web">The web as a crawl found it</h2>
@@ -66,21 +64,24 @@ const fmt = (n: number) => n.toLocaleString('en-GB');
       as Netweir's crawler fetched them on {realWorld.date}: raw bytes and the server's charset, every encoding and size the web sent.
     </p>
   </Prose>
-  <Table label="Speed and memory over 1,731 production pages">
+  <Table label={`Speed and memory over ${fmt(realWorld.pages)} production pages`}>
     <table>
       <thead>
         <tr><th scope="col">Parser</th><th scope="col" class="n">MB/s</th><th scope="col" class="n">Median page</th><th scope="col" class="n">Peak memory</th></tr>
       </thead>
       <tbody>
         <tr><th scope="row">Parsec</th><td class="n">{realWorld.parsec.mbs}</td><td class="n">{realWorld.parsec.p50}</td><td class="n">{realWorld.parsec.peak}</td></tr>
-        <tr><th scope="row">Lexbor 3.0.1</th><td class="n">{realWorld.lexbor.mbs}</td><td class="n">{realWorld.lexbor.p50}</td><td class="n">{realWorld.lexbor.peak}</td></tr>
+        <tr><th scope="row">Lexbor {htmlParse.lexborVersion}</th><td class="n">{realWorld.lexbor.mbs}</td><td class="n">{realWorld.lexbor.p50}</td><td class="n">{realWorld.lexbor.peak}</td></tr>
       </tbody>
     </table>
   </Table>
   <Prose>
     <p>
-      Neither crashed or timed out, and both built the same number of elements on every page. Lexbor was faster on {realWorld.lexborFaster}
-      of them, nearly all small. html5ever's process peaked 2 MB lower than Parsec's.
+      {realWorld.parsec.failures + realWorld.lexbor.failures === 0 ? 'Neither crashed or timed out' : 'Not every page parsed: the Real-world benchmarks page lists which'},
+      and {realWorld.lexborElementsDiffer === 0 ? 'both built the same number of elements on every page' : `they built different numbers of elements on ${fmt(realWorld.lexborElementsDiffer)} pages`}.
+      Lexbor was faster on {fmt(realWorld.lexborFaster)} of them. html5ever's process peaked{" "}
+      {Math.abs(Math.round((realWorld.parsec.peakBytes - realWorld.html5ever.peakBytes) / 1e6))} MB{" "}
+      {realWorld.html5ever.peakBytes < realWorld.parsec.peakBytes ? 'lower' : 'higher'} than Parsec's.
     </p>
 
     <h2 id="final-boss">A crawler's bad day</h2>
@@ -89,7 +90,7 @@ const fmt = (n: number) => n.toLocaleString('en-GB');
       their encoding, and the odd 25 MB table. It asks whether anything falls over and what the whole batch costs. Run on {finalBoss.date}.
     </p>
   </Prose>
-  <Table label="The final boss: 1,000 seeded pages">
+  <Table label={`The final boss: ${fmt(finalBoss.pages)} seeded pages`}>
     <table>
       <thead>
         <tr><th scope="col">Parser</th><th scope="col" class="n">Seconds</th><th scope="col" class="n">Slowest page</th><th scope="col" class="n">Peak memory</th></tr>
@@ -100,33 +101,39 @@ const fmt = (n: number) => n.toLocaleString('en-GB');
     </table>
   </Table>
   <Prose>
-    <p>No crashes, timeouts or refused pages from any of the three.</p>
+    <p>
+      {finalBoss.rows.every((r) => r.failures === 0)
+        ? 'No crashes, timeouts or refused pages from any of the three.'
+        : `Not everything got through: ${finalBoss.rows.filter((r) => r.failures > 0).map((r) => `${r.parser} failed ${r.failures}`).join(', ')}.`}
+    </p>
 
     <h2 id="hostile">Hostile input</h2>
     <p>
-      Eight inputs built to hurt an HTML parser: thousands of unclosed tags, misnested formatting, the adoption agency algorithm at its
-      worst. Parsec is ahead on all {hostile.inputs}. The widest gap is 80,000 unclosed <code>&lt;div&gt;</code>s, where Lexbor's work grows
+      {count(hostile.inputs).replace(/^./, (c) => c.toUpperCase())} inputs built to hurt an HTML parser: thousands of unclosed tags, misnested formatting, the adoption agency algorithm at its
+      worst. Parsec is ahead on {ofAll(hostile.aheadOn, hostile.inputs)}. The widest gap is 80,000 unclosed <code>&lt;div&gt;</code>s, where Lexbor's work grows
       with the square of the depth: Parsec parses them at {hostile.unclosedDivs.parsec}, and Lexbor takes {hostile.unclosedDivs.lexbor} a
       parse, html5ever {hostile.unclosedDivs.html5ever}. Run on {hostile.date}.
     </p>
 
     <h2 id="selectors">Selectors</h2>
     <p>
-      {selectors.count} CSS selectors over the same thirteen pages: Parsec takes {selectors.parsec} ms for all of them and Lexbor
-      {" "}{selectors.lexbor}, so Parsec is {x(selectors.lexbor, selectors.parsec)} times as fast and ahead on every selector. html5ever has
+      {selectors.count} CSS selectors over the same {count(htmlParse.pages)} pages: Parsec takes {selectors.parsec} ms for all of them and Lexbor
+      {" "}{selectors.lexbor}, so Parsec is {x(selectors.lexbor, selectors.parsec)} times as fast and ahead on{" "}
+      {selectors.aheadOn === selectors.count ? 'every selector' : `${selectors.aheadOn} of them`}. html5ever has
       no selector engine of its own, so it isn't in this one. Run on {selectors.date}.
     </p>
 
     <h2 id="urls">URLs</h2>
     <p>
       Every <code>href</code> and <code>src</code> on those pages, {fmt(urls.links)} links, each resolved against its page: Parsec takes
-      {" "}{urls.parsec} ns a URL, Ada, the parser inside Node.js, {urls.ada}, and Lexbor {urls.lexbor}. All three agree on every one. Run on
+      {" "}{urls.parsec} ns a URL, Ada, the parser inside Node.js, {urls.ada}, and Lexbor {urls.lexbor}.{" "}
+      {urls.disagree === 0 ? 'All three agree on every one.' : `They disagree on ${fmt(urls.disagree)}.`} Run on
       {" "}{urls.date}.
     </p>
 
     <h2 id="css">CSS</h2>
     <p>
-      Ten real stylesheets, 1.87 MB, Bootstrap and Bulma among them. Tokenizing, Parsec does {css.tokenizing.parsec} MB/s, Servo's
+      {count(css.sheets).replace(/^./, (c) => c.toUpperCase())} real stylesheets, {css.megabytes} MB, Bootstrap and Bulma among them. Tokenizing, Parsec does {css.tokenizing.parsec} MB/s, Servo's
       cssparser {css.tokenizing.cssparser} and Lexbor {css.tokenizing.lexbor}. Parsing every block, it's {css.parsing.parsec}, against{" "}
       {css.parsing.cssparser} and {css.parsing.lexbor}. Lexbor also parses the values of the 105 properties it knows in that run, which is
       more work, so read its parsing figure with that in mind.
@@ -135,23 +142,25 @@ const fmt = (n: number) => n.toLocaleString('en-GB');
     <h2 id="decoding">Decoding</h2>
     <p>
       Real pages transcoded to Shift_JIS, windows-1251 and GBK, decoded to UTF-8: Parsec at {decoding.parsec}, Lexbor at {decoding.lexbor}.
-      Lexbor's figure includes encoding its output to UTF-8, since it decodes to code points. Its decoders on their own, before that step,
-      beat Parsec's on dense GBK text.
+      Lexbor's figure includes encoding its output to UTF-8, since it decodes to code points.
+      {decoding.lexborDecodersAheadOnDenseGbk && " Its decoders on their own, before that step, beat Parsec's on dense GBK text."}
     </p>
 
     <h2 id="javascript">JavaScript</h2>
     <p>
       {javascript.megabytes} MB of real JavaScript: react-dom, three.js, typescript.js and every page's inline scripts. Parsec's parser
-      does {javascript.parsec} MB/s, oxc_parser {javascript.oxc} and swc {javascript.swc}, with less memory than either on every source.
-      Run on {javascript.date}.
+      does {javascript.parsec} MB/s, oxc_parser {javascript.oxc} and swc {javascript.swc}, with less memory than either on{" "}
+      {javascript.lessMemoryOn === javascript.sources ? 'every source' : `${javascript.lessMemoryOn} of the ${javascript.sources} sources`}. Run on{" "}
+      {javascript.date}.
     </p>
     <p>
-      That total hides where oxc still wins. On the smallest inline scripts, each parse's fixed cost counts most, and Parsec is behind:
+      That total hides where oxc still wins. On {jsSmallScripts.length === 1 ? 'one source' : `${count(jsSmallScripts.length)} sources`},
+      mostly small inline scripts where each parse's fixed cost counts most, Parsec is behind:
     </p>
     <ul>{jsSmallScripts.map((s) => <li>{s.source}: {s.ratio}× oxc's speed</li>)}</ul>
     <p>
-      The lexer alone is further behind: {jsLexer.parsec} MB/s against oxc's {jsLexer.oxc}, ahead of swc's {jsLexer.swc} (run on{" "}
-      {jsLexer.date}). Closing the gap needs a smaller token type, which changes the public API, so it's planned for 0.4.0 in{" "}
+      The lexer alone: {jsLexer.parsec} MB/s against oxc's {jsLexer.oxc} and swc's {jsLexer.swc} (run on {jsLexer.date}). Closing the gap on the small scripts needs a smaller token type, which changes the public API, so it's
+      planned for 0.4.0 in{" "}
       <a href="https://github.com/parsec-html/parsec/issues/190">#190</a>.
     </p>
 
