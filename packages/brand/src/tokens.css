@@ -1,0 +1,67 @@
+/* Parsec design tokens. Dark by default; a light theme follows the
+   visitor's system setting. One accent, marigold, the colour of a
+   highlighted token in a syntax tree. */
+:root {
+  color-scheme: dark light;
+  --pc-bg: #15171a;
+  --pc-surface: #1d2024;
+  --pc-raised: #252930;
+  --pc-border: rgba(235, 232, 225, 0.1);
+  --pc-border-strong: rgba(235, 232, 225, 0.2);
+  --pc-text: #ebe8e1;
+  --pc-text-strong: #ffffff;
+  --pc-muted: #a19d93;
+  --pc-faint: #6b6860;
+
+  /* Marigold. Hover and press are derived, not picked. On the dark
+     background it's 9.6:1; text set on it is the background colour. */
+  --pc-accent: #f2b33d;
+  --pc-accent-hover: #f5c463;
+  --pc-accent-press: #e0a12a;
+  --pc-accent-ink: #15171a;
+  --pc-accent-text: #f2b33d;
+  --pc-accent-soft: rgba(242, 179, 61, 0.12);
+  --pc-accent-line: rgba(242, 179, 61, 0.38);
+  --pc-glow: 0 0 0 1px rgba(242, 179, 61, 0.3);
+  --pc-glow-strong: 0 0 0 1px rgba(242, 179, 61, 0.45);
+
+  --pc-font: 'Geist', 'Geist Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --pc-mono: 'Geist Mono', 'Geist Mono Fallback', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --pc-radius-sm: 4px;
+  --pc-radius: 8px;
+  --pc-radius-lg: 12px;
+  --pc-radius-pill: 999px;
+
+  --pc-container: 1120px;
+  --pc-gutter: clamp(16px, 4vw, 40px);
+  --pc-header-height: 64px;
+
+  --pc-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --pc-fast: 160ms;
+  --pc-slow: 320ms;
+
+  --pc-focus: 0 0 0 2px var(--pc-bg), 0 0 0 4px var(--pc-accent);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) {
+    --pc-bg: #f5f7f9;
+    --pc-surface: #ffffff;
+    --pc-raised: #eceff3;
+    --pc-border: rgba(23, 25, 28, 0.1);
+    --pc-border-strong: rgba(23, 25, 28, 0.22);
+    --pc-text: #2a2d33;
+    --pc-text-strong: #17191c;
+    --pc-muted: #5c6068;
+    --pc-faint: #8a8e96;
+    --pc-accent: #f2b33d;
+    --pc-accent-hover: #f5c463;
+    --pc-accent-press: #e0a12a;
+    --pc-accent-ink: #17191c;
+    /* Marigold text on white is too light; this is 5.3:1. */
+    --pc-accent-text: #8a5a00;
+    --pc-accent-soft: rgba(242, 179, 61, 0.18);
+    --pc-accent-line: rgba(138, 90, 0, 0.35);
+  }
+}

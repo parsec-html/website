@@ -1,0 +1,23 @@
+packages:
+  - apps/*
+  - packages/*
+
+# core-js-pure's install script only prints a funding notice; esbuild and
+# workerd fetch the binaries wrangler runs on.
+allowBuilds:
+  core-js-pure: false
+  esbuild: true
+  workerd: true
+
+minimumReleaseAgeExclude:
+  - satori@0.47.1
+  - '@cloudflare/workers-types@5.20261010.1'
+  - '@parsec-web/binding-darwin-arm64@0.3.1'
+  - '@parsec-web/binding-darwin-x64@0.3.1'
+  - '@parsec-web/binding-linux-arm64-gnu@0.3.1'
+  - '@parsec-web/binding-linux-arm64-musl@0.3.1'
+  - '@parsec-web/binding-linux-x64-gnu@0.3.1'
+  - '@parsec-web/binding-linux-x64-musl@0.3.1'
+  - '@parsec-web/binding-win32-arm64-msvc@0.3.1'
+  - '@parsec-web/binding-win32-x64-msvc@0.3.1'
+  - parsec-web@0.3.1

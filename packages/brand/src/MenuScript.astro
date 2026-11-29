@@ -1,0 +1,27 @@
+---
+// The header's mobile menu behaviour, in its own component so a site that
+// uses another menu (the docs use Starlight's) doesn't load it.
+---
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('.pc-menu-button');
+  const menu = document.getElementById('pc-menu');
+  if (button && menu) {
+    const set = (open: boolean) => {
+      button.setAttribute('aria-expanded', String(open));
+      button.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      menu.hidden = !open;
+      document.documentElement.classList.toggle('pc-menu-open', open);
+    };
+    button.addEventListener('click', () => set(menu.hidden));
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !menu.hidden) {
+        set(false);
+        button.focus();
+      }
+    });
+    window.matchMedia('(min-width: 900px)').addEventListener('change', (event) => {
+      if (event.matches) set(false);
+    });
+  }
+</script>

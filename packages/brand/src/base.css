@@ -1,0 +1,276 @@
+/* Shared base styles for parsec.tools and docs.parsec.tools. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--pc-bg);
+  color: var(--pc-text);
+  font-family: var(--pc-font);
+  font-size: 100%;
+  line-height: 1.6;
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--pc-header-height) + 16px);
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--pc-bg);
+  color: var(--pc-text);
+  overflow-x: clip;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--pc-focus);
+  border-radius: var(--pc-radius-sm);
+}
+
+::selection {
+  background: var(--pc-accent);
+  color: var(--pc-accent-ink);
+}
+
+a {
+  color: inherit;
+  text-decoration-color: var(--pc-faint);
+  text-underline-offset: 0.2em;
+  transition: color var(--pc-fast) var(--pc-ease), text-decoration-color var(--pc-fast) var(--pc-ease);
+}
+
+a:hover {
+  text-decoration-color: currentColor;
+}
+
+code,
+kbd,
+pre,
+samp {
+  font-family: var(--pc-mono);
+  font-feature-settings: 'liga' 0;
+}
+
+img,
+svg,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+.pc-skip {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 100;
+  padding: 10px 16px;
+  background: var(--pc-accent);
+  color: var(--pc-accent-ink);
+  font-weight: 600;
+  border-radius: var(--pc-radius);
+  transform: translateY(-200%);
+  transition: transform var(--pc-fast) var(--pc-ease);
+}
+
+.pc-skip:focus-visible {
+  transform: none;
+}
+
+.pc-visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.pc-container {
+  width: 100%;
+  max-width: var(--pc-container);
+  margin-inline: auto;
+  padding-inline: var(--pc-gutter);
+}
+
+/* Buttons: one cyan button per view, everything else quiet. */
+.pc-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: var(--pc-radius-pill);
+  border: 1px solid var(--pc-border-strong);
+  background: transparent;
+  color: var(--pc-text);
+  font-weight: 500;
+  font-size: 0.95rem;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--pc-fast) var(--pc-ease),
+    border-color var(--pc-fast) var(--pc-ease),
+    color var(--pc-fast) var(--pc-ease),
+    box-shadow var(--pc-slow) var(--pc-ease),
+    transform var(--pc-fast) var(--pc-ease);
+}
+
+.pc-button:hover {
+  border-color: rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.pc-button:active {
+  transform: translateY(1px);
+}
+
+.pc-button-primary {
+  background: var(--pc-accent);
+  border-color: var(--pc-accent);
+  color: var(--pc-accent-ink);
+  font-weight: 600;
+  box-shadow: 0 0 0 0 rgba(242, 179, 61, 0);
+}
+
+.pc-button-primary:hover {
+  background: var(--pc-accent-hover);
+  border-color: var(--pc-accent-hover);
+  box-shadow: var(--pc-glow);
+}
+
+.pc-button-primary:active {
+  background: var(--pc-accent-press);
+  border-color: var(--pc-accent-press);
+}
+
+.pc-button-small {
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 0.875rem;
+}
+
+/* Section rhythm */
+.pc-section {
+  padding-block: clamp(72px, 10vw, 128px);
+}
+
+.pc-eyebrow {
+  margin: 0 0 12px;
+  color: var(--pc-accent-text);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.pc-h1,
+.pc-h2,
+.pc-h3 {
+  margin: 0;
+  color: var(--pc-text-strong);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.pc-h1 {
+  font-size: clamp(2.5rem, 2rem + 3.6vw, 4.6rem);
+  line-height: 1.02;
+}
+
+.pc-h2 {
+  font-size: clamp(1.9rem, 1.4rem + 2.2vw, 3rem);
+  line-height: 1.08;
+}
+
+.pc-h3 {
+  font-size: clamp(1.2rem, 1.05rem + 0.6vw, 1.5rem);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.pc-lead {
+  margin: 0;
+  color: var(--pc-muted);
+  font-size: clamp(1.1rem, 1rem + 0.5vw, 1.35rem);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.pc-prose {
+  max-width: 68ch;
+  text-wrap: pretty;
+}
+
+.pc-prose p {
+  margin: 0 0 1.1em;
+}
+
+.pc-prose p:last-child {
+  margin-bottom: 0;
+}
+
+.pc-prose code {
+  font-size: 0.92em;
+  padding: 0.1em 0.4em;
+  border-radius: var(--pc-radius-sm);
+  background: var(--pc-raised);
+  border: 1px solid var(--pc-border);
+}
+
+/* Fine grid lines, used behind sections */
+.pc-grid-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 20%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 20%, transparent 100%);
+}
+
+/* Scroll reveals: content is visible by default; the class only animates
+   it in when JavaScript and motion are both available. */
+@media (prefers-reduced-motion: no-preference) {
+  html.pc-js .pc-reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 600ms var(--pc-ease), transform 600ms var(--pc-ease);
+  }
+
+  html.pc-js .pc-reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

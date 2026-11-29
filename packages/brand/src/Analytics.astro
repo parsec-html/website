@@ -1,0 +1,13 @@
+---
+// Cloudflare Web Analytics: cookieless, no consent banner needed. Left
+// out entirely when the token is unset; on the parsec.tools zone
+// Cloudflare can inject the same beacon itself, with no token in the build.
+interface Props {
+  cloudflareToken?: string;
+}
+
+const { cloudflareToken } = Astro.props;
+const beacon = cloudflareToken ? JSON.stringify({ token: cloudflareToken }) : undefined;
+---
+
+{cloudflareToken && <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={beacon}></script>}

@@ -1,0 +1,190 @@
+---
+// The footer both sites share.
+import Logo from './Logo.astro';
+
+import { siteUrl, docsUrl, repoUrl, getStartedUrl } from './nav';
+
+const columns = [
+  {
+    heading: 'Use it',
+    links: [
+      { label: 'Getting started', href: getStartedUrl },
+      { label: 'Documentation', href: `${docsUrl}/` },
+      { label: 'Rust API on docs.rs', href: 'https://docs.rs/parsec-web' },
+      { label: 'Releases', href: `${repoUrl}/releases` },
+    ],
+  },
+  {
+    heading: 'Get it',
+    links: [
+      { label: 'crates.io', href: 'https://crates.io/crates/parsec-web' },
+      { label: 'PyPI', href: 'https://pypi.org/project/parsec-web/' },
+      { label: 'npm', href: 'https://www.npmjs.com/package/parsec-web' },
+      { label: 'C library', href: `${repoUrl}/releases/latest` },
+    ],
+  },
+  {
+    heading: 'Work on it',
+    links: [
+      { label: 'GitHub', href: repoUrl },
+      { label: 'Issues', href: `${repoUrl}/issues` },
+      { label: 'Discussions', href: `${repoUrl}/discussions` },
+      { label: 'Contributing', href: `${repoUrl}/blob/main/CONTRIBUTING.md` },
+    ],
+  },
+  {
+    heading: 'Policies',
+    links: [
+      { label: 'Security policy', href: `${repoUrl}/blob/main/SECURITY.md` },
+      { label: 'Code of conduct', href: `${repoUrl}/blob/main/CODE_OF_CONDUCT.md` },
+      { label: 'Apache-2.0 licence', href: `${repoUrl}/blob/main/LICENSE` },
+      { label: 'Sponsor', href: 'https://github.com/sponsors/jamesconwaydev' },
+    ],
+  },
+];
+---
+
+<footer class="pc-footer">
+  <div class="pc-container">
+    <div class="pc-footer-grid">
+      <div class="pc-footer-brand">
+        <a href={`${siteUrl}/`} aria-label="Parsec home" class="pc-footer-logo"><Logo size={26} /></a>
+        <p>The parsing foundation for the web: HTML, CSS, JavaScript, XML, URLs and encodings, in Rust.</p>
+        <p class="pc-footer-install"><code>cargo add parsec-web</code></p>
+      </div>
+      {
+        columns.map((column) => (
+          <div class="pc-footer-col">
+            <h2>{column.heading}</h2>
+            <ul>
+              {column.links.map((link) => (
+                <li>
+                  <a href={link.href}>{link.label}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+    <div class="pc-footer-bottom">
+      <p>© {new Date().getFullYear()} James Conway. Parsec is open source under the Apache-2.0 licence.</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .pc-footer {
+    container-type: inline-size;
+    margin-top: auto;
+    border-top: 1px solid var(--pc-border);
+    background: var(--pc-bg);
+    color: var(--pc-muted);
+    font-size: 0.92rem;
+  }
+
+  .pc-footer-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px 24px;
+    padding-block: 56px 40px;
+  }
+
+  .pc-footer-brand {
+    grid-column: 1 / -1;
+    max-width: 36ch;
+  }
+
+  .pc-footer-logo {
+    display: inline-flex;
+    text-decoration: none;
+    border-radius: var(--pc-radius-sm);
+  }
+
+  .pc-footer-brand p {
+    margin: 16px 0 0;
+    line-height: 1.55;
+  }
+
+  .pc-footer-install code {
+    display: inline-block;
+    padding: 6px 10px;
+    border: 1px solid var(--pc-border);
+    border-radius: var(--pc-radius-sm);
+    background: var(--pc-surface);
+    color: var(--pc-text);
+    font-size: 0.85rem;
+  }
+
+  .pc-footer-col h2 {
+    margin: 0 0 14px;
+    color: var(--pc-text-strong);
+    font-size: 0.92rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .pc-footer-col ul,
+  .pc-footer-bottom ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .pc-footer-col li + li {
+    margin-top: 10px;
+  }
+
+  .pc-footer a,
+  .pc-footer-link {
+    color: var(--pc-muted);
+    text-decoration: none;
+  }
+
+  .pc-footer a:hover,
+  .pc-footer-link:hover {
+    color: var(--pc-text-strong);
+  }
+
+  .pc-footer-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .pc-footer-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    justify-content: space-between;
+    padding-block: 20px 28px;
+    border-top: 1px solid var(--pc-border);
+  }
+
+  .pc-footer-bottom p {
+    margin: 0;
+  }
+
+  .pc-footer-bottom ul {
+    display: flex;
+    gap: 20px;
+  }
+
+  @container (min-width: 640px) {
+    .pc-footer-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @container (min-width: 960px) {
+    .pc-footer-grid {
+      grid-template-columns: 1.4fr repeat(5, minmax(0, 1fr));
+    }
+
+    .pc-footer-brand {
+      grid-column: auto;
+    }
+  }
+</style>

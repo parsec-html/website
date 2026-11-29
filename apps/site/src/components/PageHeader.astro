@@ -1,0 +1,33 @@
+---
+// The title block at the top of inner pages.
+interface Props {
+  title: string;
+  lead?: string;
+}
+const { title, lead } = Astro.props;
+---
+
+<header class="page-header">
+  <div class="pc-grid-bg"></div>
+  <div class="pc-container">
+    <h1 class="pc-h1">{title}</h1>
+    {lead && <p class="pc-lead">{lead}</p>}
+    <slot />
+  </div>
+</header>
+
+<style>
+  .page-header {
+    position: relative;
+    padding-block: clamp(56px, 9vw, 112px) clamp(40px, 6vw, 72px);
+  }
+
+  .page-header .pc-h1 {
+    font-size: clamp(2.3rem, 1.8rem + 2.8vw, 3.8rem);
+  }
+
+  .page-header .pc-lead {
+    max-width: 60ch;
+    margin-top: 20px;
+  }
+</style>

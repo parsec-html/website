@@ -1,0 +1,12 @@
+---
+// Starlight's head, plus the self-hosted fonts and the flag the shared
+// styles use to know scripts are running.
+import Default from '@astrojs/starlight/components/Head.astro';
+import Fonts from '@parsec/brand/Fonts.astro';
+---
+
+<Default><slot /></Default>
+<Fonts />
+<script is:inline>
+  document.documentElement.classList.add('pc-js');
+</script>

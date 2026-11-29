@@ -1,0 +1,23 @@
+{
+  "name": "site",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.20.0",
+  "scripts": {
+    "dev": "node scripts/hero.mjs && astro dev",
+    "build": "node scripts/hero.mjs && astro build && node ../../packages/brand/scripts/write-headers.mjs dist",
+    "preview": "astro preview",
+    "check": "node scripts/hero.mjs && astro check"
+  },
+  "dependencies": {
+    "@astrojs/check": "^0.9.4",
+    "@astrojs/sitemap": "^3.7.4",
+    "@parsec/brand": "workspace:*",
+    "astro": "^7.3.8",
+    "typescript": "^5.9.3"
+  },
+  "devDependencies": {
+    "parsec-web": "0.3.1"
+  }
+}

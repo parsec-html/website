@@ -1,0 +1,353 @@
+/* Starlight, dressed in Parsec's tokens. The brand's tokens.css and
+   base.css load before this file. */
+:root {
+  --sl-font: var(--pc-font);
+  --sl-font-mono: var(--pc-mono);
+
+  --sl-color-white: #ffffff;
+  --sl-color-gray-1: #ebe8e1;
+  --sl-color-gray-2: #dcd7cc;
+  --sl-color-gray-3: #a19d93;
+  --sl-color-gray-4: #6b6860;
+  --sl-color-gray-5: #2a2e34;
+  --sl-color-gray-6: #1d2024;
+  --sl-color-black: #15171a;
+
+  --sl-color-accent-low: rgba(242, 179, 61, 0.14);
+  --sl-color-accent: #f2b33d;
+  --sl-color-accent-high: #f3d79a;
+
+  --sl-color-text: var(--pc-text);
+  --sl-color-text-accent: var(--pc-accent-text);
+  --sl-color-text-invert: var(--pc-accent-ink);
+  --sl-color-bg: var(--pc-bg);
+  --sl-color-bg-nav: var(--pc-bg);
+  --sl-color-bg-sidebar: var(--pc-bg);
+  --sl-color-bg-inline-code: var(--pc-raised);
+  --sl-color-bg-accent: var(--pc-accent);
+  --sl-color-hairline-light: var(--pc-border);
+  --sl-color-hairline: var(--pc-border);
+  --sl-color-hairline-shade: var(--pc-bg);
+  --sl-color-backdrop-overlay: rgba(21, 23, 26, 0.7);
+
+  --sl-nav-height: var(--pc-header-height);
+  --sl-nav-pad-x: var(--pc-gutter);
+  --sl-content-width: 46rem;
+  --sl-sidebar-width: 17rem;
+  --sl-line-height: 1.65;
+  --sl-text-h1: clamp(2.1rem, 1.6rem + 2vw, 3rem);
+  --sl-text-h2: 1.6rem;
+  --sl-text-h3: 1.25rem;
+  --sl-text-h4: 1.05rem;
+}
+
+/* Starlight sets a transition on the body for theme changes; one theme means none. */
+body {
+  background: var(--pc-bg);
+}
+
+/* Header: Starlight's fixed bar hosts the shared header. */
+.header {
+  padding: 0;
+  background: transparent;
+  border-bottom: 0;
+}
+
+.header .pc-header {
+  position: static;
+  height: 100%;
+}
+
+.header .pc-header-inner {
+  height: var(--pc-header-height);
+}
+
+/* Starlight's mobile sidebar toggle sits at the end of the fixed bar,
+   drawn like the site's own menu button. */
+.sl-menu-button {
+  top: calc((var(--sl-nav-height) - 2.5rem) / 2);
+  inset-inline-end: var(--pc-gutter);
+  width: 2.5rem;
+  height: 2.5rem;
+  background: transparent;
+  color: var(--pc-text);
+  border: 0;
+  border-radius: var(--pc-radius);
+  box-shadow: none;
+  font-size: 1.25rem;
+}
+
+.sl-menu-button:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.sl-menu-button:focus-visible {
+  outline: none;
+  box-shadow: var(--pc-focus);
+}
+
+#starlight__sidebar {
+  background: var(--pc-bg);
+  border-right: 1px solid var(--pc-border);
+}
+
+[data-has-sidebar] .pc-header-actions {
+  margin-right: 3.25rem;
+}
+
+@media (min-width: 50rem) {
+  [data-has-sidebar] .pc-header-actions {
+    margin-right: 0;
+  }
+}
+
+/* Search button, inside the shared header; its styles live with the
+   Search component. */
+.docs-search {
+  display: contents;
+}
+
+/* Sidebar */
+.sidebar-pane {
+  border-right: 1px solid var(--pc-border);
+  background: var(--pc-bg);
+}
+
+.sidebar-content {
+  padding-top: 1.75rem;
+}
+
+.sidebar-content .top-level > li + li {
+  margin-top: 2px;
+}
+
+.sidebar-content a {
+  border-radius: var(--pc-radius-sm);
+  font-size: 0.95rem;
+  color: var(--pc-muted);
+}
+
+.sidebar-content a:hover {
+  color: var(--pc-text-strong);
+}
+
+.sidebar-content a[aria-current='page'],
+.sidebar-content a[aria-current='page']:hover {
+  background: var(--pc-accent-soft);
+  color: var(--pc-accent);
+  font-weight: 500;
+}
+
+/* Content */
+.main-pane {
+  background: var(--pc-bg);
+}
+
+.sl-markdown-content {
+  font-size: 1.02rem;
+  text-wrap: pretty;
+}
+
+.content-panel + .content-panel {
+  border-top: 0;
+}
+
+.content-panel {
+  padding-inline: var(--pc-gutter);
+}
+
+@media (min-width: 72rem) {
+  .content-panel {
+    padding-inline: 3rem;
+  }
+}
+
+.sl-markdown-content h1,
+.sl-markdown-content h2,
+.sl-markdown-content h3,
+.sl-markdown-content h4,
+h1#_top {
+  color: var(--pc-text-strong);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+h1#_top {
+  margin-top: 0.5rem;
+}
+
+.sl-markdown-content :not(h1, h2, h3, h4, h5, h6) + :is(h2, h3) {
+  margin-top: 2.2em;
+}
+
+.sl-markdown-content a:not(:where(.not-content *)) {
+  color: var(--pc-text-strong);
+  text-decoration: underline;
+  text-decoration-color: var(--pc-accent-line);
+  text-underline-offset: 0.2em;
+}
+
+.sl-markdown-content a:not(:where(.not-content *)):hover {
+  color: var(--pc-accent);
+  text-decoration-color: var(--pc-accent);
+}
+
+.sl-markdown-content code:not(:where(.not-content *)) {
+  border: 1px solid var(--pc-border);
+  border-radius: var(--pc-radius-sm);
+  padding: 0.1em 0.4em;
+  font-size: 0.9em;
+}
+
+.sl-markdown-content table:not(:where(.not-content *)) {
+  font-size: 0.92rem;
+}
+
+.sl-markdown-content table:not(:where(.not-content *)) tbody,
+.sl-markdown-content table:not(:where(.not-content *)) thead {
+  min-width: 100%;
+}
+
+.sl-markdown-content :is(th, td):not(:where(.not-content *)) {
+  border: 0;
+  border-bottom: 1px solid var(--pc-border);
+  padding: 10px 12px;
+  vertical-align: top;
+}
+
+.sl-markdown-content th:not(:where(.not-content *)) {
+  color: var(--pc-muted);
+  font-weight: 500;
+}
+
+/* Settings tables: names and defaults stay on one line, descriptions get
+   room, and the table scrolls sideways on a phone instead of squeezing. */
+.sl-markdown-content td:not(:last-child):not(:where(.not-content *)) {
+  white-space: nowrap;
+}
+
+.sl-markdown-content td:last-child:not(:where(.not-content *)) {
+  min-width: 18rem;
+}
+
+.sl-markdown-content tr:nth-child(2n):not(:where(.not-content *)) {
+  background: transparent;
+}
+
+.sl-markdown-content blockquote:not(:where(.not-content *)) {
+  border-left: 2px solid var(--pc-accent-line);
+  color: var(--pc-muted);
+}
+
+.sl-markdown-content li:not(:where(.not-content *)) + li {
+  margin-top: 0.35em;
+}
+
+/* Right-hand table of contents */
+.right-sidebar {
+  border-left: 1px solid var(--pc-border);
+  background: var(--pc-bg);
+}
+
+.right-sidebar-panel a {
+  color: var(--pc-muted);
+  font-size: 0.9rem;
+}
+
+.right-sidebar-panel a[aria-current='true'] {
+  color: var(--pc-text-strong);
+}
+
+mobile-starlight-toc nav {
+  background: var(--pc-bg);
+  border-bottom: 1px solid var(--pc-border);
+}
+
+mobile-starlight-toc nav summary {
+  color: var(--pc-muted);
+}
+
+/* Pagination and edit links */
+.pagination-links a {
+  border: 1px solid var(--pc-border);
+  border-radius: var(--pc-radius-lg);
+  box-shadow: none;
+  color: var(--pc-text);
+  transition: border-color var(--pc-fast) var(--pc-ease);
+}
+
+.pagination-links a:hover {
+  border-color: var(--pc-accent-line);
+}
+
+.pagination-links a .link-title {
+  color: var(--pc-text-strong);
+  font-weight: 500;
+}
+
+.pagination-links a > span {
+  color: var(--pc-muted);
+}
+
+/* Starlight's focus ring in cyan */
+:root {
+  --sl-outline-offset-inside: 2px;
+}
+
+.header a:focus-visible,
+.sidebar-content a:focus-visible,
+.right-sidebar a:focus-visible,
+.pagination-links a:focus-visible {
+  outline: none;
+  box-shadow: var(--pc-focus);
+}
+
+/* Expressive Code frames */
+.expressive-code {
+  margin-block: 1.4rem;
+}
+
+.expressive-code .frame {
+  box-shadow: none;
+}
+
+/* The site footer spans the full width below the content and sidebars. */
+.docs-site-footer {
+  margin-inline: calc(-1 * var(--pc-gutter));
+}
+
+@media (min-width: 72rem) {
+  .docs-site-footer {
+    margin-inline: -3rem;
+  }
+}
+
+/* Skip link uses Starlight's own; keep it in the brand's colours. */
+.skip-link a,
+a.skip-link {
+  background: var(--pc-accent);
+  color: var(--pc-bg);
+}
+
+/* Starlight's 404 */
+.hero {
+  padding-block: 3rem;
+}
+
+/* The light theme: Starlight's grey scale runs the other way. */
+@media (prefers-color-scheme: light) {
+  :root {
+    --sl-color-white: #17191c;
+    --sl-color-gray-1: #2a2d33;
+    --sl-color-gray-2: #3d4148;
+    --sl-color-gray-3: #5c6068;
+    --sl-color-gray-4: #8a8e96;
+    --sl-color-gray-5: #dfe3e8;
+    --sl-color-gray-6: #eceff3;
+    --sl-color-black: #f5f7f9;
+    --sl-color-accent-low: rgba(242, 179, 61, 0.2);
+    --sl-color-accent: #8a5a00;
+    --sl-color-accent-high: #5e3d00;
+    --sl-color-backdrop-overlay: rgba(245, 247, 249, 0.7);
+  }
+}

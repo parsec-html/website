@@ -1,0 +1,93 @@
+import { defineConfig } from 'astro/config';
+import starlight from '@astrojs/starlight';
+import { codeTheme } from '@parsec/brand/code-theme';
+
+export default defineConfig({
+  site: 'https://docs.parsec.tools',
+  trailingSlash: 'always',
+  // Starlight turns on link prefetching, a script on every page; the docs
+  // are small enough that the next page arrives quickly without it.
+  prefetch: false,
+  integrations: [
+    starlight({
+      title: 'Parsec',
+      description: 'Documentation for Parsec, the parsing foundation for the web: HTML, CSS, JavaScript, XML, URLs and encodings in Rust, Python, JavaScript and C.',
+      favicon: '/favicon.svg',
+      lastUpdated: false,
+      credits: false,
+      pagination: true,
+      editLink: { baseUrl: 'https://github.com/parsec-html/website/edit/main/apps/docs/' },
+      // Pages are Markdown in src/content/docs; a new page adds its slug here.
+      sidebar: [
+        { label: 'Overview', link: '/' },
+        { label: 'Start here', items: [{ slug: 'getting-started' }, { slug: 'install' }] },
+        { label: 'Rust API on docs.rs', link: 'https://docs.rs/parsec-web', attrs: { rel: 'noopener' } },
+      ],
+      customCss: ['@parsec/brand/tokens.css', '@parsec/brand/fonts.css', '@parsec/brand/base.css', './src/styles/docs.css'],
+      components: {
+        Header: './src/components/Header.astro',
+        Search: './src/components/Search.astro',
+        Footer: './src/components/Footer.astro',
+        ThemeProvider: './src/components/ThemeProvider.astro',
+        ThemeSelect: './src/components/ThemeSelect.astro',
+        Head: './src/components/Head.astro',
+        PageFrame: './src/components/PageFrame.astro',
+        TableOfContents: './src/components/TableOfContents.astro',
+        MobileTableOfContents: './src/components/MobileTableOfContents.astro',
+        MobileMenuFooter: './src/components/MobileMenuFooter.astro',
+      },
+      routeMiddleware: './src/routeData.ts',
+      expressiveCode: {
+        themes: [codeTheme],
+        // Inline the code block styles rather than a separate render-blocking request.
+        emitExternalStylesheet: false,
+        useStarlightDarkModeSwitch: false,
+        useStarlightUiThemeColors: false,
+        styleOverrides: {
+          borderRadius: '16px',
+          borderColor: 'rgba(235, 232, 225, 0.1)',
+          codeBackground: '#1d2024',
+          codeFontFamily: "'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+          codeFontSize: '0.86rem',
+          codeLineHeight: '1.65',
+          codePaddingBlock: '18px',
+          codePaddingInline: '20px',
+          uiFontFamily: "'Geist', ui-sans-serif, system-ui, sans-serif",
+          frames: {
+            shadowColor: 'transparent',
+            editorBackground: '#1d2024',
+            editorTabBarBackground: '#1d2024',
+            editorActiveTabBackground: '#1d2024',
+            editorActiveTabForeground: '#a19d93',
+            editorTabBarBorderBottomColor: 'rgba(235, 232, 225, 0.1)',
+            terminalBackground: '#1d2024',
+            terminalTitlebarBackground: '#1d2024',
+            terminalTitlebarForeground: '#a19d93',
+            terminalTitlebarBorderBottomColor: 'rgba(235, 232, 225, 0.1)',
+            inlineButtonBackground: '#252930',
+            inlineButtonBorder: 'rgba(235, 232, 225, 0.2)',
+            inlineButtonForeground: '#ebe8e1',
+          },
+        },
+      },
+    }),
+  ],
+  vite: {
+    ssr: { external: ['@resvg/resvg-js'] },
+    build: {
+      rolldownOptions: {
+        output: {
+          // One script per page instead of one per component, so a page
+          // makes a single request for its behaviour. Pagefind stays its
+          // own chunk, loaded when search opens.
+          advancedChunks: {
+            groups: [{ name: 'docs', test: (id) => !/pagefind/.test(id), minSize: 0 }],
+          },
+        },
+      },
+    },
+    // Keep the favicons as files rather than data URIs; small stylesheets
+    // may still be inlined.
+    build: { assetsInlineLimit: (path) => (/\.(svg|png)$/.test(path) ? false : undefined) },
+  },
+});

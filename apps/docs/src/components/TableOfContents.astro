@@ -1,0 +1,27 @@
+---
+// The right-hand table of contents. Starlight's version brings its own
+// script; the highlighting here is done by the one script in Search.astro.
+import TocList from './TocList.astro';
+
+const { toc } = Astro.locals.starlightRoute;
+---
+
+{
+  toc && (
+    <starlight-toc data-min-h={toc.minHeadingLevel} data-max-h={toc.maxHeadingLevel}>
+      <nav aria-labelledby="starlight__on-this-page">
+        <h2 id="starlight__on-this-page">{Astro.locals.t('tableOfContents.onThisPage')}</h2>
+        <TocList toc={toc.items} />
+      </nav>
+    </starlight-toc>
+  )
+}
+
+<style>
+  h2 {
+    margin: 0 0 0.5rem;
+    color: var(--pc-text-strong);
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+</style>

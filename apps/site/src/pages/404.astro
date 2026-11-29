@@ -1,0 +1,30 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { pages } from '../lib/site';
+import { getStartedUrl, docsUrl, repoUrl } from '@parsec/brand/nav';
+
+const page = pages.notFound;
+---
+
+<Layout title={page.title} description={page.description} image="/og/404.png" noindex>
+  <section class="pc-section">
+    <div class="pc-container missing">
+      <h1 class="pc-h1">There's no page here.</h1>
+      <p class="pc-lead">The address may be out of date. These are what people usually want:</p>
+      <ul>
+        <li><a href={getStartedUrl}>Getting started</a></li>
+        <li><a href={`${docsUrl}/`}>Documentation</a></li>
+        <li><a href={repoUrl}>Parsec on GitHub</a></li>
+      </ul>
+      <a class="pc-button pc-button-primary" href="/">Back to the home page</a>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .missing ul {
+    margin: 0 0 2em;
+    padding-left: 1.2em;
+    line-height: 1.8;
+  }
+</style>

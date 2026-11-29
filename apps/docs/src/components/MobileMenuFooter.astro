@@ -1,0 +1,45 @@
+---
+// The bottom of Starlight's mobile sidebar: the main site navigation, so
+// one menu button on a phone reaches both the docs and the rest of the site.
+import { navItems } from '@parsec/brand/nav';
+---
+
+<nav class="docs-mobile-nav" aria-label="Site">
+  <ul>
+    {
+      navItems.map((item) => (
+        <li>
+          <a href={item.href}>{item.label}</a>
+        </li>
+      ))
+    }
+    <li><a href="https://github.com/parsec-html/parsec">GitHub</a></li>
+  </ul>
+  <a class="pc-button pc-button-primary" href="https://docs.parsec.tools/getting-started/">Get started</a>
+</nav>
+
+<style>
+  .docs-mobile-nav {
+    padding: 1.25rem 0 0.5rem;
+    border-top: 1px solid var(--pc-border);
+  }
+
+  .docs-mobile-nav ul {
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .docs-mobile-nav li a {
+    display: block;
+    padding: 0.6rem 0;
+    color: var(--pc-text);
+    font-size: 1.05rem;
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .docs-mobile-nav .pc-button {
+    width: 100%;
+  }
+</style>

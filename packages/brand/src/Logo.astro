@@ -1,0 +1,46 @@
+---
+// The Parsec mark, inline so the brackets and tree take the accent and the
+// wordmark takes the current text colour. `full` adds the wordmark.
+import { strokes, nodes, strokeWidth } from './mark.mjs';
+
+interface Props {
+  full?: boolean;
+  /** Mark height in pixels; the wordmark is scaled to match. */
+  size?: 28 | 26;
+  class?: string;
+}
+const { full = true, size = 28, class: className } = Astro.props;
+---
+
+<span class:list={['pc-logo', `pc-logo-${size}`, className]}>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width={size} height={size} aria-hidden="true" focusable="false">
+    <g stroke="var(--pc-accent)" stroke-width={strokeWidth} stroke-linecap="round" stroke-linejoin="round" fill="none">
+      {strokes.map((d) => <path d={d} />)}
+    </g>
+    <g fill="var(--pc-accent)">
+      {nodes.map(([cx, cy, r]) => <circle cx={cx} cy={cy} r={r} />)}
+    </g>
+  </svg>
+  {full && <span class="pc-logo-word">parsec</span>}
+</span>
+
+<style>
+  .pc-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--pc-text-strong);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  .pc-logo-28 {
+    font-size: 21.84px;
+  }
+  .pc-logo-26 {
+    font-size: 20.28px;
+  }
+  .pc-logo svg {
+    flex: none;
+  }
+</style>

@@ -1,0 +1,28 @@
+---
+// Starlight's page footer (edit link, previous/next) stays inside the
+// content column. The shared site footer lives in
+// PageFrame.astro, outside the column, so they span the full page.
+import EditLink from '@astrojs/starlight/components/EditLink.astro';
+import Pagination from '@astrojs/starlight/components/Pagination.astro';
+---
+
+<footer class="sl-flex docs-page-footer">
+  <div class="meta sl-flex"><EditLink /></div>
+  <Pagination />
+</footer>
+
+<style>
+  .docs-page-footer {
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .meta {
+    gap: 0.75rem 3rem;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    margin-top: 3rem;
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-3);
+  }
+</style>

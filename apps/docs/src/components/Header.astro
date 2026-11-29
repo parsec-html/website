@@ -1,0 +1,11 @@
+---
+// The shared header, with Starlight's search in its actions slot.
+import Search from './Search.astro';
+import Header from '@parsec/brand/Header.astro';
+---
+
+<Header url={Astro.url} mobileMenu={false}>
+  <div class="docs-search" slot="actions">
+    <Search />
+  </div>
+</Header>

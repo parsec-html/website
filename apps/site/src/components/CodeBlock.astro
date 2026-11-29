@@ -1,0 +1,57 @@
+---
+// Syntax-highlighted code, rendered at build time by Shiki so no
+// JavaScript ships for it. The theme is the brand's: mostly ink, strings
+// in pale marigold.
+import { Code } from 'astro:components';
+import { codeTheme } from '@parsec/brand/code-theme';
+
+interface Props {
+  code: string;
+  lang?: 'rust' | 'python' | 'javascript' | 'c' | 'shell' | 'toml' | 'json' | 'html' | 'text';
+  /** A short label shown above the code, such as a filename. */
+  label?: string;
+  class?: string;
+}
+
+const { code, lang = 'rust', label, class: className } = Astro.props;
+---
+
+<figure class:list={['code', className]}>
+  {label && <figcaption class="code-label">{label}</figcaption>}
+  <Code code={code.trim()} lang={lang} theme={codeTheme} />
+</figure>
+
+<style>
+  .code {
+    margin: 0;
+    border: 1px solid var(--pc-border);
+    border-radius: var(--pc-radius-lg);
+    /* The code theme is dark, so the panel stays dark in the light theme. */
+    background: #1d2024;
+    overflow: hidden;
+  }
+
+  .code-label {
+    padding: 10px 18px;
+    border-bottom: 1px solid rgba(235, 232, 225, 0.1);
+    color: #a19d93;
+    font-family: var(--pc-mono);
+    font-size: 0.78rem;
+  }
+
+  .code :global(pre) {
+    margin: 0;
+    padding: 18px 20px;
+    overflow-x: auto;
+    background: transparent !important;
+    font-size: 0.86rem;
+    line-height: 1.65;
+    tab-size: 4;
+    scrollbar-width: thin;
+    scrollbar-color: var(--pc-faint) transparent;
+  }
+
+  .code :global(code) {
+    font-family: var(--pc-mono);
+  }
+</style>

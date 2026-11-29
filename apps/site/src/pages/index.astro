@@ -1,0 +1,643 @@
+---
+import Layout from '../layouts/Layout.astro';
+import CodeBlock from '../components/CodeBlock.astro';
+import hero from '../data/hero.json';
+import { pages, softwareSourceCode, repo } from '../lib/site';
+import { getVersions, getConformance, suite, baselineUrl } from '../lib/data';
+import { benchmarksSource, machine, htmlParse, selectors, javascript } from '../data/benchmarks';
+import { getStartedUrl, docsUrl } from '@parsec/brand/nav';
+
+const page = pages.home;
+const versions = await getVersions();
+const all = await getConformance();
+const fmt = (n: number) => n.toLocaleString('en-GB');
+const ratio = (a: number, b: number) => (a / b).toFixed(2).replace(/0$/, '');
+
+const totalPassed = Object.values(all).reduce((sum, s) => sum + s.passed, 0);
+const suiteCount = Object.keys(all).length;
+const withFailures = Object.entries(all).filter(([, s]) => s.failed > 0);
+const cleanCount = suiteCount - withFailures.length;
+
+// One suite per component: the one that best answers "does it parse this
+// the way the standard says?". Counts come from CI's baseline at build time.
+const components = [
+  {
+    id: 'html',
+    name: 'HTML',
+    does: 'The HTML Standard’s tokenizer and tree builder, CSS selectors, XPath 1.0, serializing and editing the tree.',
+    crate: 'parsec-web-core',
+    suiteName: 'html5lib tree construction',
+    suite: await suite('html5lib-tree-construction'),
+  },
+  {
+    id: 'css',
+    name: 'CSS',
+    does: 'Tokenizing and parsing stylesheets, typed values for every property, media queries and the cascade.',
+    crate: 'parsec-web-css',
+    suiteName: 'web-platform-tests CSS parsing',
+    suite: await suite('wpt-css-parsing'),
+  },
+  {
+    id: 'javascript',
+    name: 'JavaScript',
+    does: 'ECMAScript 2025 scripts and modules to a tree with spans, ESTree JSON, scopes, and page state read without running anything.',
+    crate: 'parsec-js',
+    suiteName: 'test262, parsing',
+    suite: await suite('test262-parse'),
+  },
+  {
+    id: 'xml',
+    name: 'XML',
+    does: 'XML 1.0 with namespaces, not validating, with a span on every node and XPath over the result.',
+    crate: 'parsec-xml',
+    suiteName: 'W3C XML conformance',
+    suite: await suite('xmlconf'),
+  },
+  {
+    id: 'url',
+    name: 'URL',
+    does: 'The WHATWG URL Standard: parsing, setters, origins and IDNA, as browsers resolve links.',
+    crate: 'parsec-url',
+    suiteName: 'web-platform-tests URL parsing',
+    suite: await suite('wpt-url-parsing'),
+  },
+  {
+    id: 'encoding',
+    name: 'Encoding',
+    does: 'Finding a page’s encoding the way a browser does, and decoding it, from whole bytes or a stream.',
+    crate: 'parsec-web-encoding',
+    suiteName: 'web-platform-tests legacy multi-byte',
+    suite: await suite('wpt-encoding-legacy-multi-byte'),
+  },
+];
+
+// The crates and which of Parsec's own crates each one reaches, as
+// scripts/check-crate-deps.sh in the Parsec repository enforces in CI.
+const crates = [
+  { name: 'parsec-base', role: 'spans, line indexes, diagnostics and limits', uses: 'nothing at all' },
+  { name: 'parsec-web-core', role: 'the HTML parser and its tree', uses: 'no other Parsec crate' },
+  { name: 'parsec-url', role: 'URLs', uses: 'no other Parsec crate' },
+  { name: 'parsec-js', role: 'JavaScript', uses: 'parsec-base' },
+  { name: 'parsec-xml', role: 'XML', uses: 'parsec-base, and parsec-xpath with the xpath feature' },
+  { name: 'parsec-xpath', role: 'XPath 1.0', uses: 'parsec-web-core with the html feature' },
+  { name: 'parsec-web-css', role: 'CSS', uses: 'parsec-web-core with the cascade feature' },
+  { name: 'parsec-web-encoding', role: 'encodings', uses: 'parsec-web-core with the parse feature' },
+  { name: 'parsec-web', role: 'the one most people install', uses: 'core, CSS, encoding, URL and XPath together' },
+];
+
+const rustExample = `let doc = parsec::parse("<title>Shop</title><p>Hello", false);
+assert_eq!(
+    doc.inner_html(doc.root()),
+    "<html><head><title>Shop</title></head><body><p>Hello</p></body></html>"
+);`;
+
+const installs = [
+  { label: 'Rust', command: 'cargo add parsec-web', version: versions.crates, where: 'crates.io', href: 'https://crates.io/crates/parsec-web' },
+  { label: 'Python', command: 'pip install parsec-web', version: versions.pypi, where: 'PyPI', href: 'https://pypi.org/project/parsec-web/' },
+  { label: 'JavaScript', command: 'npm install parsec-web', version: versions.npm, where: 'npm', href: 'https://www.npmjs.com/package/parsec-web' },
+];
+---
+
+<Layout title={page.title} description={page.description} image="/og/home.png" jsonLd={[softwareSourceCode(versions.crates)]}>
+  <section class="hero">
+    <div class="pc-container hero-grid">
+      <div class="hero-copy">
+        <h1 class="pc-h1 hero-title">The parsing foundation for the web.</h1>
+        <p class="pc-lead">
+          Parsec reads HTML, CSS, JavaScript, XML, URLs and text encodings the way the standards say a browser should, and hands you the tree.
+          It's written in Rust, split into crates you take one at a time, and it runs from Python, JavaScript and C as well.
+        </p>
+        <div class="hero-actions">
+          <a class="pc-button pc-button-primary" href={getStartedUrl}>Get started</a>
+          <a class="pc-button" href="#evidence">See the numbers</a>
+        </div>
+        <p class="hero-version">Version {versions.crates}, Apache-2.0.</p>
+      </div>
+
+      <figure class="parse" aria-labelledby="parse-caption">
+        <div class="parse-pane">
+          <p class="parse-label" id="parse-in">What you wrote</p>
+          <pre aria-labelledby="parse-in"><code>{hero.input}</code></pre>
+        </div>
+        <div class="parse-pane parse-tree">
+          <p class="parse-label" id="parse-out">What Parsec built</p>
+          <pre aria-labelledby="parse-out"><code>{hero.tree.join('\n')}</code></pre>
+        </div>
+        <div class="parse-pane parse-errors">
+          <p class="parse-label" id="parse-err">What it noticed on the way</p>
+          <ul aria-labelledby="parse-err">
+            {
+              hero.errors.map((e) => (
+                <li>
+                  <code>
+                    {e.line}:{e.column}
+                  </code>{' '}
+                  {e.code}
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        <figcaption id="parse-caption">
+          Parsed by parsec-web {hero.version} when this page was built. Nobody closed the <code>&lt;b&gt;</code>, so it carries into the next
+          paragraph, exactly as it does in every browser.
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="pc-section" id="technologies" aria-labelledby="technologies-title">
+    <div class="pc-container">
+      <h2 class="pc-h2" id="technologies-title">Six parsers, each in its own crate</h2>
+      <p class="section-lead">
+        Want CSS but not HTML? Take <code>parsec-web-css</code> with its default features off and you won't compile an HTML tokenizer. Every
+        number below is what Parsec's CI requires on its main branch today, read from{" "}
+        <a href={baselineUrl}>the baseline</a> when this page was built.
+      </p>
+      <div class="table-wrap">
+        <table class="components">
+          <thead>
+            <tr>
+              <th scope="col">Parses</th>
+              <th scope="col">What you get</th>
+              <th scope="col">Crate</th>
+              <th scope="col">Checked against</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              components.map((c) => (
+                <tr id={c.id}>
+                  <th scope="row">{c.name}</th>
+                  <td>{c.does}</td>
+                  <td>
+                    <a href={`https://crates.io/crates/${c.crate}`}>
+                      <code>{c.crate}</code>
+                    </a>
+                  </td>
+                  <td>
+                    {c.suiteName}: <strong>{fmt(c.suite.passed)}</strong> pass
+                    {c.suite.failed > 0 ? <>, {fmt(c.suite.failed)} don't yet</> : ', none fail'}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="pc-section evidence" id="evidence" aria-labelledby="evidence-title">
+    <div class="pc-container">
+      <h2 class="pc-h2" id="evidence-title">Fast is a result. The numbers are how you check it.</h2>
+      <div class="evidence-grid">
+        <div>
+          <h3 class="pc-h3">Standards</h3>
+          <p>
+            {fmt(totalPassed)} tests pass across {suiteCount} conformance suites, from html5lib and test262 to the web-platform-tests. {cleanCount} of
+            those suites pass every test they run. The {withFailures.length} that don't are still in the baseline, so a regression fails CI
+            and a fix has to raise the count:
+          </p>
+          <ul class="failing">
+            {
+              withFailures.map(([name, s]) => (
+                <li>
+                  <code>{name}</code>: {fmt(s.failed)} of {fmt(s.passed + s.failed)}
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        <div>
+          <h3 class="pc-h3">Speed</h3>
+          <dl class="figures">
+            <div>
+              <dt>Parsing {htmlParse.pages} real pages, {htmlParse.megabytes} MB</dt>
+              <dd>
+                <strong>{htmlParse.parsec} MB/s</strong>, against {htmlParse.lexbor} for Lexbor's C and {htmlParse.html5ever} for html5ever, {ratio(htmlParse.parsec, htmlParse.lexbor)} times Lexbor's speed
+              </dd>
+            </div>
+            <div>
+              <dt>{selectors.count} CSS selectors over those pages</dt>
+              <dd>
+                <strong>{selectors.parsec} ms</strong> in all, where Lexbor takes {selectors.lexbor}
+              </dd>
+            </div>
+            <div>
+              <dt>JavaScript, {javascript.megabytes} MB of bundles and inline scripts</dt>
+              <dd>
+                <strong>{javascript.parsec} MB/s</strong>, against {javascript.oxc} for oxc and {javascript.swc} for swc; oxc is still ahead on the
+                smallest inline scripts
+              </dd>
+            </div>
+          </dl>
+          <p class="fine">
+            One machine's numbers: {machine}, on {htmlParse.date} for HTML and selectors and {javascript.date} for JavaScript. The{" "}
+            <a href={benchmarksSource}>Benchmarks page</a> has every row, the corpus and the commands to run it yourself in about five minutes.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pc-section" id="architecture" aria-labelledby="architecture-title">
+    <div class="pc-container arch">
+      <div>
+        <h2 class="pc-h2" id="architecture-title">Separate trees, shared plumbing</h2>
+        <p class="section-lead">
+          HTML and XML look alike and parse nothing alike, so they don't share a tree builder. Each language keeps its own grammar, its own
+          tree and its own error handling. What they share is small: spans, line indexes, diagnostics and limits, in a crate that depends on
+          nothing. CI checks that every crate reaches only what's in its row here, and fails the build when one doesn't.
+        </p>
+      </div>
+      <div class="table-wrap">
+        <table class="crates">
+          <thead>
+            <tr>
+              <th scope="col">Crate</th>
+              <th scope="col">For</th>
+              <th scope="col">Reaches</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              crates.map((c) => (
+                <tr>
+                  <th scope="row">
+                    <code>{c.name}</code>
+                  </th>
+                  <td>{c.role}</td>
+                  <td>{c.uses}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="pc-section realweb" id="netweir" aria-labelledby="netweir-title">
+    <div class="pc-container narrow">
+      <h2 class="pc-h2" id="netweir-title">Tested against the web, not only the specs</h2>
+      <p>
+        Spec suites tell you a parser is right by the standard. They can't tell you it survives the pages people actually crawl. That's what{" "}
+        <a href="https://github.com/netweir/netweir">Netweir</a> is for. It's the crawling and extraction framework the HTML parser was first
+        written for, and it now builds on Parsec's crates from crates.io like anyone else.
+      </p>
+      <p>
+        Every Monday, Netweir's CI fetches 300 pages from a pinned list of 2,709 production URLs, a different slice each week, and parses each
+        one with Parsec and with html5ever. If Parsec panics, hangs, or builds a tree html5ever disagrees with, the run fails. The list mixes
+        the top sites' home pages with Wikipedia in 33 languages, docs, news, forums, shops, government sites and pages in legacy encodings.
+      </p>
+    </div>
+  </section>
+
+  <section class="pc-section" id="install" aria-labelledby="install-title">
+    <div class="pc-container install-grid">
+      <div>
+        <h2 class="pc-h2" id="install-title">Add it in one line</h2>
+        <ul class="installs">
+          {
+            installs.map((i) => (
+              <li>
+                <span class="install-lang">{i.label}</span>
+                <code>{i.command}</code>
+                <a href={i.href}>
+                  {i.version} on {i.where}
+                </a>
+              </li>
+            ))
+          }
+          <li>
+            <span class="install-lang">C</span>
+            <span>a header and a static library for each platform</span>
+            <a href={`${repo}/releases/latest`}>on the release page</a>
+          </li>
+        </ul>
+        <p class="fine">
+          The crate is <code>parsec-web</code> and the library inside it is <code>parsec</code>, so Rust code says <code>use parsec::…</code>. In
+          Python the module is <code>parsec_html</code>.
+        </p>
+      </div>
+      <div>
+        <CodeBlock code={rustExample} lang="rust" label="main.rs" />
+        <p class="fine">
+          No <code>&lt;html&gt;</code>, no <code>&lt;body&gt;</code>, an unclosed <code>&lt;p&gt;</code>. Parsec fixes all three the way a browser
+          would, because the HTML Standard says how to recover from every mistake and it follows that. The{" "}
+          <a href={getStartedUrl}>getting started guide</a> goes from here to selectors, edits and writing the page back out.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="pc-section closing" aria-labelledby="closing-title">
+    <div class="pc-container narrow">
+      <h2 class="pc-h2" id="closing-title">Build on it, or help build it</h2>
+      <p>
+        Found a page Parsec gets wrong? That's the most useful thing you can send me, along with a benchmark run on your own machine or a fix
+        for a test that doesn't pass yet.
+      </p>
+      <div class="hero-actions">
+        <a class="pc-button pc-button-primary" href={getStartedUrl}>Get started</a>
+        <a class="pc-button" href={`${repo}/blob/main/CONTRIBUTING.md`}>How to contribute</a>
+        <a class="pc-button" href={`${docsUrl}/`}>Read the docs</a>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .hero {
+    padding-block: clamp(48px, 8vw, 104px) clamp(40px, 6vw, 72px);
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: clamp(32px, 5vw, 72px);
+    align-items: start;
+  }
+
+  .hero-title {
+    font-size: clamp(2.4rem, 1.7rem + 3.2vw, 4.2rem);
+    line-height: 1.02;
+    letter-spacing: -0.04em;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 28px;
+  }
+
+  .hero-version {
+    margin: 18px 0 0;
+    color: var(--pc-muted);
+    font-size: 0.9rem;
+  }
+
+  .parse {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 1px;
+    margin: 0;
+    border: 1px solid var(--pc-border-strong);
+    border-radius: var(--pc-radius-lg);
+    background: var(--pc-border-strong);
+    overflow: hidden;
+  }
+
+  .parse-pane {
+    padding: 16px 18px;
+    background: #1d2024;
+    color: #ebe8e1;
+  }
+
+  .parse-tree {
+    grid-row: span 2;
+    background: #191b1f;
+  }
+
+  .parse-tree pre code {
+    color: #f3d79a;
+  }
+
+  .parse-label {
+    margin: 0 0 10px;
+    color: #a19d93;
+    font-size: 0.8rem;
+  }
+
+  .parse pre {
+    margin: 0;
+    font-family: var(--pc-mono);
+    font-size: 0.84rem;
+    line-height: 1.6;
+    white-space: pre;
+    overflow-x: auto;
+  }
+
+  .parse-errors ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.8rem;
+    line-height: 1.7;
+    color: #dcd7cc;
+  }
+
+  .parse-errors code {
+    color: #a19d93;
+  }
+
+  .parse figcaption {
+    grid-column: 1 / -1;
+    padding: 12px 18px;
+    background: var(--pc-surface);
+    color: var(--pc-muted);
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+
+  .section-lead {
+    max-width: 68ch;
+    margin: 16px 0 32px;
+    color: var(--pc-muted);
+    line-height: 1.6;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--pc-border);
+    border-radius: var(--pc-radius-lg);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+
+  th,
+  td {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--pc-border);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  tbody tr:last-child th,
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  thead th {
+    color: var(--pc-muted);
+    font-size: 0.82rem;
+    font-weight: 500;
+    background: var(--pc-surface);
+  }
+
+  tbody th {
+    color: var(--pc-text-strong);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .components td:nth-child(2) {
+    min-width: 22ch;
+    color: var(--pc-muted);
+  }
+
+  .components td:last-child {
+    min-width: 18ch;
+  }
+
+  .components strong {
+    color: var(--pc-accent-text);
+    font-weight: 600;
+  }
+
+  .evidence {
+    background: var(--pc-surface);
+    border-block: 1px solid var(--pc-border);
+  }
+
+  .evidence-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(32px, 5vw, 72px);
+    margin-top: 32px;
+    line-height: 1.6;
+  }
+
+  .failing {
+    margin: 0;
+    padding-left: 1.2em;
+    color: var(--pc-muted);
+    font-size: 0.9rem;
+  }
+
+  .figures {
+    margin: 0;
+  }
+
+  .figures > div + div {
+    margin-top: 18px;
+  }
+
+  .figures dt {
+    color: var(--pc-muted);
+    font-size: 0.9rem;
+  }
+
+  .figures dd {
+    margin: 4px 0 0;
+  }
+
+  .figures strong {
+    color: var(--pc-accent-text);
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  .fine {
+    margin-top: 20px;
+    color: var(--pc-muted);
+    font-size: 0.86rem;
+    line-height: 1.6;
+  }
+
+  .arch {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: clamp(32px, 5vw, 72px);
+    align-items: start;
+  }
+
+  .crates td {
+    color: var(--pc-muted);
+  }
+
+  .narrow {
+    max-width: 760px;
+  }
+
+  .narrow p {
+    line-height: 1.65;
+  }
+
+  .realweb {
+    border-top: 1px solid var(--pc-border);
+  }
+
+  .install-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(32px, 5vw, 72px);
+    align-items: start;
+  }
+
+  .installs {
+    margin: 24px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .installs li {
+    display: grid;
+    grid-template-columns: 7.5em minmax(0, 1fr);
+    gap: 4px 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--pc-border);
+  }
+
+  .installs li > :last-child {
+    grid-column: 2;
+    color: var(--pc-muted);
+    font-size: 0.85rem;
+  }
+
+  .install-lang {
+    color: var(--pc-muted);
+  }
+
+  .installs code {
+    color: var(--pc-text-strong);
+  }
+
+  .closing {
+    border-top: 1px solid var(--pc-border);
+  }
+
+  @media (max-width: 900px) {
+    .hero-grid,
+    .evidence-grid,
+    .arch,
+    .install-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 560px) {
+    .parse {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .parse-tree {
+      grid-row: auto;
+    }
+
+    .installs li {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .installs li > :last-child {
+      grid-column: 1;
+    }
+  }
+</style>

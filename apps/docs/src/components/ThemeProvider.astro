@@ -1,0 +1,9 @@
+---
+// The docs follow the visitor's system theme, as parsec.tools does: the
+// brand's tokens switch with prefers-color-scheme, and this tells
+// Starlight which one is showing.
+---
+
+<script is:inline>
+  document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+</script>

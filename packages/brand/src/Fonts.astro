@@ -1,0 +1,11 @@
+---
+// Preload for the text face. The @font-face rules live in fonts.css,
+// which each site imports with the tokens, so no inline style is needed
+// and the Content-Security-Policy can stay strict. Geist Mono is not
+// preloaded: it is only needed where code appears, and fetching it during
+// the first paint would delay the text face on slow connections. Its
+// fallback is metric-matched, so nothing shifts when it arrives.
+import geist from '../fonts/Geist-Latin.woff2?url';
+---
+
+<link rel="preload" href={geist} as="font" type="font/woff2" crossorigin fetchpriority="high" />

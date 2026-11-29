@@ -1,0 +1,441 @@
+---
+// Site search, backed by Pagefind. Starlight's own component loads the
+// Pagefind UI (about 26 KB of script and its stylesheet) as soon as the
+// page has parsed; this one loads both the first time the dialog opens,
+// and starts fetching them when the pointer reaches the button, so pages
+// carry nothing for search until someone searches.
+//
+// The script below is also the docs' only script of its own: besides the
+// dialog it drives the table of contents and the mobile sidebar's focus
+// trap. One file instead of four keeps the first paint quick on slow
+// connections.
+import pagefindCss from '@pagefind/default-ui/css/ui.css?url';
+
+const translations = {
+  placeholder: Astro.locals.t('search.label'),
+  ...Object.fromEntries(
+    Object.entries(Astro.locals.t.all())
+      .filter(([key]) => key.startsWith('pagefind.'))
+      .map(([key, value]) => [key.replace('pagefind.', ''), value]),
+  ),
+};
+---
+
+<site-search data-translations={JSON.stringify(translations)} data-css={pagefindCss}>
+  <button data-open-modal disabled aria-label={Astro.locals.t('search.label')} aria-keyshortcuts="Control+K">
+    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
+      <path
+        fill="currentColor"
+        d="M21.71 20.29 18 16.61A9 9 0 1 0 16.61 18l3.68 3.68a1 1 0 0 0 1.42 0 1 1 0 0 0 0-1.39ZM11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14Z"
+      ></path>
+    </svg>
+    <span class="search-label" aria-hidden="true">{Astro.locals.t('search.label')}</span>
+  </button>
+
+  <dialog aria-label={Astro.locals.t('search.label')}>
+    <div class="dialog-frame">
+      <button data-close-modal class="dialog-close">{Astro.locals.t('search.cancelLabel')}</button>
+      <div class="search-container">
+        <div id="starlight__search"></div>
+      </div>
+    </div>
+  </dialog>
+</site-search>
+
+<script>
+  class SiteSearch extends HTMLElement {
+    private loading: Promise<void> | undefined;
+
+    constructor() {
+      super();
+      const openButton = this.querySelector<HTMLButtonElement>('button[data-open-modal]')!;
+      const closeButton = this.querySelector<HTMLButtonElement>('button[data-close-modal]')!;
+      const dialog = this.querySelector('dialog')!;
+      const frame = this.querySelector('.dialog-frame')!;
+
+      const onClick = (event: MouseEvent) => {
+        const target = event.target as Node;
+        const isLink = 'href' in (target || {});
+        if (isLink || (document.body.contains(target) && !frame.contains(target))) close();
+      };
+
+      const open = (event?: Event) => {
+        dialog.showModal();
+        document.body.toggleAttribute('data-search-modal-open', true);
+        event?.stopPropagation();
+        window.addEventListener('click', onClick);
+        this.load().then(() => this.querySelector('input')?.focus());
+      };
+      const close = () => dialog.close();
+
+      openButton.addEventListener('click', open);
+      openButton.addEventListener('pointerenter', () => this.load(), { once: true });
+      openButton.addEventListener('focus', () => this.load(), { once: true });
+      openButton.disabled = false;
+      closeButton.addEventListener('click', close);
+      dialog.addEventListener('close', () => {
+        document.body.toggleAttribute('data-search-modal-open', false);
+        window.removeEventListener('click', onClick);
+      });
+      window.addEventListener('keydown', (event) => {
+        if ((event.metaKey || event.ctrlKey) && event.key === 'k') {
+          dialog.open ? close() : open();
+          event.preventDefault();
+        }
+      });
+    }
+
+    /** Fetches the Pagefind UI and its stylesheet once, then mounts it. */
+    load(): Promise<void> {
+      this.loading ??= (async () => {
+        const css = new Promise<void>((resolve) => {
+          const link = document.createElement('link');
+          link.rel = 'stylesheet';
+          link.href = this.dataset.css ?? '';
+          link.onload = () => resolve();
+          link.onerror = () => resolve();
+          document.head.appendChild(link);
+        });
+        // @ts-expect-error The package ships no types.
+        const [{ PagefindUI }] = await Promise.all([import('@pagefind/default-ui'), css]);
+        let translations = {};
+        try {
+          translations = JSON.parse(this.dataset.translations || '{}');
+        } catch {}
+        new PagefindUI({
+          element: '#starlight__search',
+          baseUrl: '/',
+          bundlePath: '/pagefind/',
+          showImages: false,
+          showSubResults: true,
+          translations,
+        });
+      })();
+      return this.loading;
+    }
+  }
+  customElements.define('site-search', SiteSearch);
+
+  // Table of contents: the link for the heading on screen is marked
+  // current as the reader scrolls.
+  const PAGE_TITLE_ID = '_top';
+
+  class StarlightTOC extends HTMLElement {
+    private _current = this.querySelector<HTMLAnchorElement>('a[aria-current="true"]');
+    private minH = parseInt(this.dataset.minH || '2', 10);
+    private maxH = parseInt(this.dataset.maxH || '3', 10);
+    private tocHeadingSelector = `h1#${PAGE_TITLE_ID},:where(${Array.from({ length: 1 + this.maxH - this.minH }, (_, i) => `h${this.minH + i}`).join()})[id]`;
+
+    protected set current(link: HTMLAnchorElement) {
+      if (link === this._current) return;
+      if (this._current) this._current.removeAttribute('aria-current');
+      link.setAttribute('aria-current', 'true');
+      this._current = link;
+    }
+
+    private onIdle = (cb: IdleRequestCallback) => (window.requestIdleCallback || ((cb: () => void) => setTimeout(cb, 1)))(cb);
+
+    constructor() {
+      super();
+      this.onIdle(() => this.init());
+    }
+
+    private init = () => {
+      const links = [...this.querySelectorAll('a')];
+      const isHeading = (el: Element): el is HTMLHeadingElement => el.matches(this.tocHeadingSelector);
+      const getElementHeading = (el: Element | null): HTMLHeadingElement | null => {
+        while (el) {
+          if (el.matches('.sl-markdown-content, main > *')) return document.getElementById(PAGE_TITLE_ID) as HTMLHeadingElement | null;
+          if (isHeading(el)) return el;
+          const childHeading = el.querySelector<HTMLHeadingElement>(this.tocHeadingSelector);
+          if (childHeading) return childHeading;
+          let prev: Element | null = el.previousElementSibling;
+          while (prev?.lastElementChild) prev = prev.lastElementChild;
+          el = prev ?? el.parentElement;
+        }
+        return null;
+      };
+      const setCurrent: IntersectionObserverCallback = (entries) => {
+        for (const { isIntersecting, target } of entries) {
+          if (!isIntersecting) continue;
+          const heading = getElementHeading(target);
+          if (!heading) continue;
+          const link = links.find((link) => link.hash === '#' + encodeURIComponent(heading.id));
+          if (link) {
+            this.current = link;
+            break;
+          }
+        }
+      };
+      const toObserve = document.querySelectorAll(
+        [
+          `main :where(${this.tocHeadingSelector})`,
+          `main :where(${this.tocHeadingSelector}, .sl-heading-wrapper) ~ *:not(:has(${this.tocHeadingSelector}))`,
+          `main .sl-markdown-content > *:not(:has(${this.tocHeadingSelector}))`,
+          `main > *:not(:has(${this.tocHeadingSelector}))`,
+        ].join(),
+      );
+      let observer: IntersectionObserver | undefined;
+      const observe = () => {
+        if (observer) return;
+        observer = new IntersectionObserver(setCurrent, { rootMargin: this.getRootMargin() });
+        toObserve.forEach((h) => observer!.observe(h));
+      };
+      observe();
+      let timeout: ReturnType<typeof setTimeout>;
+      window.addEventListener('resize', () => {
+        if (observer) {
+          observer.disconnect();
+          observer = undefined;
+        }
+        clearTimeout(timeout);
+        timeout = setTimeout(() => this.onIdle(observe), 200);
+      });
+    };
+
+    private getRootMargin(): `-${number}px 0% ${number}px` {
+      const top =
+        (document.querySelector('header')?.getBoundingClientRect().height || 0) +
+        (this.querySelector('summary')?.getBoundingClientRect().height || 0) +
+        32;
+      return `-${top}px 0% ${top + 53 - document.documentElement.clientHeight}px`;
+    }
+  }
+  customElements.define('starlight-toc', StarlightTOC);
+
+  class MobileStarlightTOC extends StarlightTOC {
+    override set current(link: HTMLAnchorElement) {
+      super.current = link;
+      const display = this.querySelector<HTMLSpanElement>('.display-current');
+      if (display) display.textContent = link.textContent;
+    }
+
+    constructor() {
+      super();
+      const details = this.querySelector('details');
+      if (!details) return;
+      const closeToC = () => {
+        details.open = false;
+      };
+      details.querySelectorAll('a').forEach((a) => a.addEventListener('click', closeToC));
+      window.addEventListener('click', (e) => {
+        if (!details.contains(e.target as Node)) closeToC();
+      });
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && details.open) {
+          const hasFocus = details.contains(document.activeElement);
+          closeToC();
+          if (hasFocus) details.querySelector('summary')?.focus();
+        }
+      });
+    }
+  }
+  customElements.define('mobile-starlight-toc', MobileStarlightTOC);
+
+  // The sidebar opens as a popover on small screens; while it is open the
+  // rest of the page is inert so focus stays inside it.
+  class SidebarPane extends HTMLElement {
+    constructor() {
+      super();
+      const desktop = matchMedia('(min-width: 50em)');
+      const reset = () => {
+        this.popover = desktop.matches ? null : 'auto';
+      };
+      reset();
+      desktop.addEventListener('change', reset);
+      this.addEventListener('toggle', (event) => {
+        const open = (event as ToggleEvent).newState === 'open';
+        document.querySelectorAll<HTMLElement>('.main-frame, .sl-skip-link').forEach((el) => el.toggleAttribute('inert', open));
+      });
+    }
+  }
+  customElements.define('sl-sidebar-pane', SidebarPane);
+</script>
+
+<style>
+  site-search {
+    display: contents;
+  }
+
+  button[data-open-modal] {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    min-width: 36px;
+    padding: 0;
+    border: 1px solid var(--pc-border-strong);
+    border-radius: var(--pc-radius-pill);
+    background: transparent;
+    color: var(--pc-muted);
+    font-size: 0.9rem;
+    justify-content: center;
+    cursor: pointer;
+    transition: color var(--pc-fast) var(--pc-ease), border-color var(--pc-fast) var(--pc-ease);
+  }
+
+  button[data-open-modal]:hover {
+    color: var(--pc-text-strong);
+    border-color: rgba(255, 255, 255, 0.3);
+  }
+
+  .search-label {
+    display: none;
+  }
+
+  @media (min-width: 50rem) {
+    button[data-open-modal] {
+      width: 12rem;
+      padding-inline: 12px;
+      justify-content: flex-start;
+    }
+
+    .search-label {
+      display: inline;
+    }
+  }
+
+  dialog {
+    margin: 0;
+    width: 100%;
+    max-width: 100%;
+    height: 100%;
+    max-height: 100%;
+    border: 1px solid var(--pc-border-strong);
+    background: var(--pc-surface);
+    color: var(--pc-text);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  }
+
+  dialog[open] {
+    display: flex;
+  }
+
+  dialog::backdrop {
+    background: rgba(7, 9, 12, 0.7);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+  }
+
+  .dialog-frame {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    gap: 1rem;
+    padding: 1rem;
+    overflow: auto;
+  }
+
+  .dialog-close {
+    position: absolute;
+    z-index: 1;
+    top: 1rem;
+    right: 1rem;
+    display: flex;
+    align-items: center;
+    height: 48px;
+    padding: 0 4px;
+    border: 0;
+    background: transparent;
+    color: var(--pc-accent);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  @media (min-width: 50rem) {
+    dialog {
+      margin: 4rem auto auto;
+      width: 90%;
+      max-width: 40rem;
+      height: max-content;
+      min-height: 15rem;
+      max-height: calc(100% - 8rem);
+      border-radius: var(--pc-radius-lg);
+    }
+
+    .dialog-frame {
+      padding: 1.5rem;
+    }
+
+    .dialog-close {
+      display: none;
+    }
+  }
+</style>
+
+<style is:global>
+  [data-search-modal-open] {
+    overflow: hidden;
+  }
+
+  #starlight__search {
+    --pagefind-ui-scale: 0.85;
+    --pagefind-ui-primary: var(--pc-text);
+    --pagefind-ui-text: var(--pc-muted);
+    --pagefind-ui-font: var(--pc-font);
+    --pagefind-ui-background: var(--pc-bg);
+    --pagefind-ui-border: var(--pc-border-strong);
+    --pagefind-ui-border-width: 1px;
+    --pagefind-ui-border-radius: 10px;
+    --pagefind-ui-tag: var(--pc-raised);
+    --search-cancel-space: 5rem;
+  }
+
+  @media (min-width: 50rem) {
+    #starlight__search {
+      --search-cancel-space: 0px;
+    }
+  }
+
+  #starlight__search .pagefind-ui__search-input {
+    color: var(--pc-text-strong);
+    font-weight: 400;
+    width: calc(100% - var(--search-cancel-space));
+  }
+
+  #starlight__search input:focus {
+    --pagefind-ui-border: var(--pc-accent);
+    outline: none;
+  }
+
+  #starlight__search .pagefind-ui__search-clear {
+    inset-inline-end: var(--search-cancel-space);
+    background: transparent;
+    color: var(--pc-accent);
+  }
+
+  #starlight__search .pagefind-ui__result {
+    border-color: var(--pc-border);
+  }
+
+  #starlight__search .pagefind-ui__result-link {
+    color: var(--pc-text-strong);
+  }
+
+  #starlight__search .pagefind-ui__result-link:hover {
+    color: var(--pc-accent);
+    text-decoration-color: var(--pc-accent);
+  }
+
+  #starlight__search .pagefind-ui__result-excerpt,
+  #starlight__search .pagefind-ui__message {
+    color: var(--pc-muted);
+  }
+
+  #starlight__search mark {
+    background: var(--pc-accent-soft);
+    color: var(--pc-accent);
+  }
+
+  #starlight__search .pagefind-ui__button {
+    border-color: var(--pc-border-strong);
+    background: transparent;
+    color: var(--pc-text);
+    border-radius: var(--pc-radius-pill);
+  }
+
+  #starlight__search .pagefind-ui__button:hover {
+    border-color: rgba(255, 255, 255, 0.3);
+  }
+</style>

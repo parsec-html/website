@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.astro/
+.wrangler/
+.dev.vars
+*.log
+.DS_Store
+
+# Generated at build time
+
+# Review material, kept local
+plans/screenshots/
+plans/lighthouse/
+apps/site/src/data/hero.json

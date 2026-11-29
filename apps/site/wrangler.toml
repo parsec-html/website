@@ -1,0 +1,15 @@
+# Cloudflare Pages configuration for parsec.tools, project "parsec-site".
+#
+# With this file present, Pages takes the project's variables from here
+# and ignores the dashboard's. The site has no secrets and no Functions.
+name = "parsec-site"
+pages_build_output_dir = "./dist"
+compatibility_date = "2026-10-01"
+
+[vars]
+# Node for the build image (also pinned in .node-version).
+NODE_VERSION = "22.23.3"
+# Cloudflare Web Analytics. Empty leaves the beacon out of the build;
+# Cloudflare can inject it on the parsec.tools zone instead, and the
+# Content-Security-Policy allows its hosts either way.
+PUBLIC_CF_ANALYTICS_TOKEN = ""
