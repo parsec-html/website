@@ -51,6 +51,15 @@ function mark(size) {
   );
 }
 
+/** The wordmark, outlined. @param {{ d: string, width: number, height: number }} word @param {number} scale */
+function wordmark(word, scale) {
+  return h(
+    'svg',
+    { width: word.width * scale, height: word.height * scale, viewBox: `0 0 ${word.width} ${word.height}` },
+    h('path', { d: word.d, fill: '#FFFFFF' }),
+  );
+}
+
 /** A parse tree drawn large and faint: a document, its head and body, a
  * paragraph with text and a bold child, the shape of `<p>Hello <b>world`. */
 function tree() {
@@ -102,6 +111,8 @@ function titleSize(title) {
  */
 export async function renderSocialCard(card) {
   fonts ??= loadFonts();
+  // make-logos.mjs writes this before it draws the cards.
+  const { word } = await import('./wordmark.mjs');
   const width = card.width ?? 1200;
   const height = card.height ?? 630;
   const layout = h(
@@ -123,7 +134,7 @@ export async function renderSocialCard(card) {
       'div',
       { style: { position: 'absolute', left: 72, top: 72, display: 'flex', alignItems: 'center', gap: 16 } },
       mark(48),
-      h('div', { style: { fontSize: 40, fontWeight: 600, letterSpacing: -1.2, color: '#FFFFFF' } }, 'parsec'),
+      wordmark(word, 1.3),
     ),
     h(
       'div',

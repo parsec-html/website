@@ -29,6 +29,18 @@ pnpm dev:docs      # http://localhost:4322
 `pnpm preview:site` and `pnpm preview:docs` serve the built output, which
 is what the review scripts below expect.
 
+## The logo
+
+The mark is defined once, in `packages/brand/src/mark.mjs`: a tree between
+two angle brackets on a 32-unit grid, with one 3-unit stroke. The wordmark
+is "Parsec" in Geist Bold, outlined into paths, which the Open Font License
+allows in a logo, so nothing that shows it needs the font. `pnpm --filter
+@parsec/brand logos` runs `scripts/make-logos.mjs`, which draws the logo
+files, favicons, org avatar, social cards and the animated README header
+that parsec-html/parsec uses, and writes the wordmark's path data to
+`src/wordmark.mjs` for `Logo.astro`. Edit the script and run it again
+rather than editing those files.
+
 ## Where the numbers come from
 
 Nothing on the site that can be measured is typed in by hand, with one

@@ -5,15 +5,17 @@ export const accent = '#F2B33D';
 export const ink = '#EBE8E1';
 export const bg = '#15171A';
 
-/** Bracket strokes and tree edges, as SVG path data. */
-export const strokes = ['M8.5 8 3 16l5.5 8', 'M23.5 8l5.5 8-5.5 8', 'M16 11 12.5 20M16 11l3.5 9'];
+/** The two brackets, then the tree's edges, as SVG path data, on whole
+ * units of the grid so every stroke lands on the same pixels at 32px. */
+export const strokes = ['M9 9 3 16l6 7', 'M23 9l6 7-6 7', 'M16 11 13 20M16 11l3 9'];
 /** Tree nodes: root, then the two children, as [cx, cy, r]. */
 export const nodes = [
-  [16, 10.5, 2.5],
-  [12.5, 21, 2.1],
-  [19.5, 21, 2.1],
+  [16, 10, 3],
+  [13, 21, 2.5],
+  [19, 21, 2.5],
 ];
-export const strokeWidth = 2.4;
+/** One stroke width for brackets and edges alike. */
+export const strokeWidth = 3;
 
 /** The mark as an SVG fragment in one colour. @param {string} color */
 export function markSvg(color) {

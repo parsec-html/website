@@ -1,46 +1,98 @@
 ---
-// The Parsec mark, inline so the brackets and tree take the accent and the
-// wordmark takes the current text colour. `full` adds the wordmark.
+// The Parsec logo, inline: the brackets and tree take the accent and the
+// outlined wordmark takes the current text colour. `full` adds the
+// wordmark. On load the brackets open and the tree's nodes pop in, once;
+// with reduced motion it's drawn finished.
 import { strokes, nodes, strokeWidth } from './mark.mjs';
+import { word } from './wordmark.mjs';
 
 interface Props {
   full?: boolean;
-  /** Mark height in pixels; the wordmark is scaled to match. */
+  /** Logo height in pixels. */
   size?: 28 | 26;
   class?: string;
 }
 const { full = true, size = 28, class: className } = Astro.props;
+const width = full ? word.fullWidth : 32;
 ---
 
-<span class:list={['pc-logo', `pc-logo-${size}`, className]}>
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width={size} height={size} aria-hidden="true" focusable="false">
-    <g stroke="var(--pc-accent)" stroke-width={strokeWidth} stroke-linecap="round" stroke-linejoin="round" fill="none">
-      {strokes.map((d) => <path d={d} />)}
-    </g>
-    <g fill="var(--pc-accent)">
-      {nodes.map(([cx, cy, r]) => <circle cx={cx} cy={cy} r={r} />)}
-    </g>
-  </svg>
-  {full && <span class="pc-logo-word">parsec</span>}
-</span>
+<svg
+  class:list={['pc-logo', className]}
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox={`0 0 ${width} 32`}
+  width={+((width * size) / 32).toFixed(2)}
+  height={size}
+  aria-hidden="true"
+  focusable="false"
+>
+  <g stroke="var(--pc-accent)" stroke-width={strokeWidth} stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path class="pc-bracket-l" d={strokes[0]}></path>
+    <path class="pc-bracket-r" d={strokes[1]}></path>
+    <path class="pc-edges" pathLength="1" d={strokes[2]}></path>
+  </g>
+  <g fill="var(--pc-accent)">
+    {nodes.map(([cx, cy, r]) => <circle class="pc-node" cx={cx} cy={cy} r={r}></circle>)}
+  </g>
+  {full && <path class="pc-word" fill="currentColor" transform={`translate(${word.x} ${word.y})`} d={word.d}></path>}
+</svg>
 
 <style>
   .pc-logo {
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
-    color: var(--pc-text-strong);
-    font-weight: 600;
-    letter-spacing: -0.03em;
-    line-height: 1;
-  }
-  .pc-logo-28 {
-    font-size: 21.84px;
-  }
-  .pc-logo-26 {
-    font-size: 20.28px;
-  }
-  .pc-logo svg {
+    display: block;
     flex: none;
+    color: var(--pc-text-strong);
+    overflow: visible;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .pc-bracket-l {
+      animation: pc-open-l 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+    .pc-bracket-r {
+      animation: pc-open-r 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+    .pc-edges {
+      stroke-dasharray: 1;
+      animation: pc-draw 0.3s 0.3s ease-out both;
+    }
+    .pc-node {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pc-pop 0.3s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+    }
+    .pc-node:nth-child(1) {
+      animation-delay: 0.2s;
+    }
+    .pc-node:nth-child(2) {
+      animation-delay: 0.5s;
+    }
+    .pc-node:nth-child(3) {
+      animation-delay: 0.56s;
+    }
+  }
+  @keyframes pc-open-l {
+    from {
+      transform: translateX(4px);
+      opacity: 0;
+    }
+  }
+  @keyframes pc-open-r {
+    from {
+      transform: translateX(-4px);
+      opacity: 0;
+    }
+  }
+  @keyframes pc-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes pc-pop {
+    from {
+      transform: scale(0);
+      opacity: 0;
+    }
   }
 </style>
