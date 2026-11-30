@@ -119,7 +119,7 @@ export const technologies: Technology[] = [
     ],
     limits: [
       'It never runs code, and never will. State a script builds at run time isn’t there to read.',
-      'On the smallest inline scripts it’s still behind oxc_parser, by about a quarter of a microsecond a script. Closing that changes the public `Token` type, so it waits for 0.4.0.',
+      'On the smallest inline scripts it’s still behind oxc_parser, by about a quarter of a microsecond a script. Closing it is work in the parser, with no API change.',
     ],
     bindings: 'Parsing and page state work from Python, JavaScript and C as well.',
     suites: [['test262-parse', 'test262, parsing']],
