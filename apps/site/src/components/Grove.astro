@@ -1,0 +1,455 @@
+---
+// The hero graphic: fragments of HTML, CSS, JavaScript and XML drift in
+// from the edges and snap into a parse tree that keeps growing, sheds an
+// old branch now and then, and re-forms. Drawn on a canvas, paused when
+// off-screen or hidden, and a finished, still tree when the visitor
+// prefers reduced motion.
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<div class:list={['grove', className]} aria-hidden="true">
+  <canvas class="grove-canvas"></canvas>
+</div>
+
+<script>
+  type Node = {
+    parent: Node | null;
+    children: Node[];
+    depth: number;
+    label: string;
+    x: number;
+    y: number;
+    tx: number;
+    ty: number;
+    state: 'pending' | 'live' | 'dying';
+    born: number;
+    joined: number;
+    alpha: number;
+  };
+
+  type Token = {
+    text: string;
+    sx: number;
+    sy: number;
+    cx: number;
+    cy: number;
+    ex: number;
+    ey: number;
+    start: number;
+    duration: number;
+    node: Node | null;
+  };
+
+  const FRAGMENTS = [
+    '<div', '</p>', '<a href', '<li>', '<svg', '<!--', '<?xml', 'xmlns', '&amp;', 'class=', '<table', '</b>',
+    '{', '}', ';', '@media', ':root', '::before', 'em', 'url(', '#id', '.card', 'calc(', '!important',
+    '=>', 'const', 'let', '()', '[]', 'async', 'import', 'return', '?.', '`${', '/*', 'xml:lang', 'CDATA',
+  ];
+
+  function setup(canvas: HTMLCanvasElement) {
+    const ctx = canvas.getContext('2d')!;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const light = window.matchMedia('(prefers-color-scheme: light)');
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+    let small = false;
+    let frame = 0;
+    let running = false;
+    let visible = false;
+    let t = 0;
+    let last = 0;
+    let nextSpawn = 0;
+    let line = '242, 179, 61';
+    let glow = '242, 179, 61';
+    let mono = 'monospace';
+    let sprite: HTMLCanvasElement | null = null;
+    let grid: HTMLCanvasElement | null = null;
+
+    const root = makeNode(null, '#document', 0);
+    root.state = 'live';
+    let nodes: Node[] = [root];
+    let tokens: Token[] = [];
+
+    function makeNode(parent: Node | null, label: string, now: number): Node {
+      const node: Node = {
+        parent,
+        children: [],
+        depth: parent ? parent.depth + 1 : 0,
+        label,
+        x: 0,
+        y: 0,
+        tx: 0,
+        ty: 0,
+        state: 'pending',
+        born: now,
+        joined: -10,
+        alpha: 1,
+      };
+      if (parent) parent.children.push(node);
+      return node;
+    }
+
+    const maxNodes = () => (small ? 12 : 26);
+    const maxDepth = () => (small ? 3 : 4);
+    const pick = <T,>(list: T[]) => list[Math.floor(Math.random() * list.length)];
+
+    // A parent for the next node: one with room for children, favouring
+    // deeper nodes so the tree branches out rather than fanning from the root.
+    function chooseParent(): Node {
+      const open = nodes.filter((n) => n.state !== 'dying' && n.depth < maxDepth() && n.children.length < 3);
+      let total = 0;
+      const weights = open.map((n) => {
+        const w = (3 - n.children.length) * (n.depth === 0 ? 0.7 : 1 + n.depth * 0.35);
+        total += w;
+        return w;
+      });
+      let r = Math.random() * total;
+      for (let i = 0; i < open.length; i++) {
+        r -= weights[i];
+        if (r <= 0) return open[i];
+      }
+      return root;
+    }
+
+    // Tidy layout: leaves spread evenly across the width, each parent
+    // centred over its children, one row per depth.
+    function layout() {
+      let leaves = 0;
+      const xs = new Map<Node, number>();
+      const walk = (n: Node) => {
+        const kids = n.children.filter((c) => c.state !== 'dying');
+        if (kids.length === 0) {
+          xs.set(n, leaves++);
+          return;
+        }
+        kids.forEach(walk);
+        xs.set(n, kids.reduce((s, c) => s + xs.get(c)!, 0) / kids.length);
+      };
+      walk(root);
+      // Room on the right for the last labels, which sit right of their node.
+      const left = small ? 24 : 56;
+      const right = small ? 64 : 110;
+      const top = small ? 26 : 56;
+      const gap = Math.min(small ? 46 : 112, (height - top - (small ? 34 : 72)) / maxDepth());
+      for (const [n, lx] of xs) {
+        n.tx = leaves > 1 ? left + (lx / (leaves - 1)) * (width - left - right) : (width - right + left) / 2;
+        n.ty = top + n.depth * gap;
+      }
+    }
+
+    function edgePoint(): [number, number] {
+      // Mostly from the right, top and bottom; the left edge is under the
+      // fade, so little comes from there.
+      const side = Math.random();
+      if (side < 0.45) return [width + 20, Math.random() * height];
+      if (side < 0.72) return [width * (0.2 + Math.random() * 0.8), -16];
+      if (side < 0.95) return [width * (0.2 + Math.random() * 0.8), height + 16];
+      return [-20, Math.random() * height];
+    }
+
+    function spawn(now: number) {
+      const parent = chooseParent();
+      const node = makeNode(parent, pick(FRAGMENTS), now);
+      nodes.push(node);
+      layout();
+      node.x = node.tx;
+      node.y = node.ty;
+      const [sx, sy] = edgePoint();
+      tokens.push({
+        text: node.label,
+        sx,
+        sy,
+        cx: (sx + node.tx) / 2 + (Math.random() - 0.5) * width * 0.4,
+        cy: (sy + node.ty) / 2 + (Math.random() - 0.5) * height * 0.4,
+        ex: 0,
+        ey: 0,
+        start: now,
+        duration: small ? 2.6 : 1.8 + Math.random() * 0.8,
+        node,
+      });
+    }
+
+    const subtree = (n: Node): Node[] => [n, ...n.children.flatMap(subtree)];
+
+    // Shed an old branch, all of whose nodes have landed, so the tree
+    // re-forms around the space it leaves.
+    function prune(now: number) {
+      const candidates = nodes.filter(
+        (n) => n.depth >= 1 && n.state === 'live' && subtree(n).every((c) => c.state === 'live'),
+      );
+      const sized = candidates.filter((n) => {
+        const size = subtree(n).length;
+        return size >= 2 && size <= (small ? 5 : 9) && (n.depth > 1 || root.children.length > 1);
+      });
+      const branch = (sized.length ? sized : candidates).sort((a, b) => a.born - b.born)[0];
+      if (!branch) return;
+      for (const n of subtree(branch)) {
+        n.state = 'dying';
+        n.joined = now;
+        const [ex, ey] = edgePoint();
+        tokens.push({ text: n.label, sx: n.x, sy: n.y, cx: (n.x + ex) / 2, cy: n.y, ex, ey, start: now, duration: 2.2, node: null });
+      }
+      layout();
+    }
+
+    function drop(n: Node) {
+      if (n.parent) n.parent.children = n.parent.children.filter((c) => c !== n);
+      nodes = nodes.filter((c) => c !== n);
+    }
+
+    function readTheme() {
+      const style = getComputedStyle(canvas);
+      const hex = (v: string, fallback: string) => {
+        const m = v.trim().match(/^#([0-9a-f]{6})$/i);
+        if (!m) return fallback;
+        const n = parseInt(m[1], 16);
+        return `${n >> 16}, ${(n >> 8) & 255}, ${n & 255}`;
+      };
+      glow = hex(style.getPropertyValue('--pc-accent'), '242, 179, 61');
+      line = hex(style.getPropertyValue('--pc-accent-text'), glow);
+      mono = style.getPropertyValue('--pc-mono').trim() || 'monospace';
+      // A soft glow, drawn once and stamped, which is far cheaper than shadowBlur.
+      sprite = document.createElement('canvas');
+      const size = 64 * dpr;
+      sprite.width = sprite.height = size;
+      const g = sprite.getContext('2d')!;
+      const grad = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+      grad.addColorStop(0, `rgba(${glow}, 0.9)`);
+      grad.addColorStop(0.25, `rgba(${glow}, 0.35)`);
+      grad.addColorStop(1, `rgba(${glow}, 0)`);
+      g.fillStyle = grad;
+      g.fillRect(0, 0, size, size);
+      // A faint dot grid behind everything, drawn once per size.
+      grid = document.createElement('canvas');
+      grid.width = Math.max(1, Math.round(width * dpr));
+      grid.height = Math.max(1, Math.round(height * dpr));
+      const d = grid.getContext('2d')!;
+      d.scale(dpr, dpr);
+      d.fillStyle = `rgba(${line}, ${light.matches ? 0.2 : 0.13})`;
+      for (let x = 12; x < width; x += 24) for (let y = 12; y < height; y += 24) d.fillRect(x - 0.6, y - 0.6, 1.2, 1.2);
+    }
+
+    function stamp(x: number, y: number, r: number, a: number) {
+      if (!sprite || a <= 0.01) return;
+      ctx.globalAlpha = a;
+      ctx.drawImage(sprite, x - r, y - r, r * 2, r * 2);
+      ctx.globalAlpha = 1;
+    }
+
+    function bezier(p0: number, p1: number, p2: number, p3: number, u: number) {
+      const v = 1 - u;
+      return v * v * v * p0 + 3 * v * v * u * p1 + 3 * v * u * u * p2 + u * u * u * p3;
+    }
+
+    function edge(n: Node, from: Node, a: number, now: number) {
+      const mid = (n.y - from.y) * 0.55;
+      ctx.strokeStyle = `rgba(${line}, ${a})`;
+      ctx.beginPath();
+      ctx.moveTo(from.x, from.y);
+      ctx.bezierCurveTo(from.x, from.y + mid, n.x, n.y - mid, n.x, n.y);
+      ctx.stroke();
+      // A pulse runs down a branch the moment its node lands.
+      const u = (now - n.joined) / 0.7;
+      if (n.state === 'live' && u >= 0 && u <= 1) {
+        const x = bezier(from.x, from.x, n.x, n.x, u);
+        const y = bezier(from.y, from.y + mid, n.y - mid, n.y, u);
+        stamp(x, y, 14, 1 - u * 0.3);
+      }
+    }
+
+    function draw(now: number) {
+      ctx.clearRect(0, 0, width, height);
+      if (grid) ctx.drawImage(grid, 0, 0, width, height);
+      ctx.lineWidth = 1.1;
+      ctx.lineCap = 'round';
+      const font = small ? 10 : 11;
+      ctx.font = `${font}px ${mono}`;
+      ctx.textBaseline = 'middle';
+
+      for (const n of nodes) {
+        if (n.state === 'pending' || !n.parent) continue;
+        edge(n, n.parent, 0.5 * n.alpha, now);
+      }
+
+      // Room for each label: the gap to the next node to its right on the
+      // same row. A label that doesn't fit stays hidden rather than overlap.
+      const room = new Map<Node, number>();
+      const rows = new Map<number, Node[]>();
+      for (const n of nodes) {
+        if (n.state === 'pending') continue;
+        const row = rows.get(n.depth) ?? [];
+        row.push(n);
+        rows.set(n.depth, row);
+      }
+      for (const row of rows.values()) {
+        row.sort((a, b) => a.x - b.x);
+        row.forEach((n, i) => room.set(n, i + 1 < row.length ? row[i + 1].x - n.x : width - n.x));
+      }
+
+      for (const n of nodes) {
+        if (n.state === 'pending') continue;
+        const fresh = Math.max(0, 1 - (now - n.joined) / 1.6);
+        const isRoot = n === root;
+        stamp(n.x, n.y, isRoot ? 22 : 10 + fresh * 16, (isRoot ? 0.55 : 0.18 + fresh * 0.8) * n.alpha);
+        ctx.fillStyle = `rgba(${line}, ${(isRoot ? 1 : 0.62 + fresh * 0.38) * n.alpha})`;
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, isRoot ? 4.2 : 2.6 + fresh * 1.2, 0, Math.PI * 2);
+        ctx.fill();
+        // Labels: bright when a node lands, settling to a whisper.
+        const age = now - n.joined;
+        const labelAlpha = isRoot ? 0.8 : Math.max(0.34, 0.95 - Math.max(0, age - 1.5) * 0.15);
+        if (isRoot || ctx.measureText(n.label).width + 16 <= room.get(n)!) {
+          ctx.fillStyle = `rgba(${line}, ${labelAlpha * n.alpha})`;
+          ctx.fillText(n.label, n.x + 8, n.y - 1);
+        }
+      }
+
+      for (const tok of tokens) {
+        const u = Math.min(1, (now - tok.start) / tok.duration);
+        const e = u < 0.5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2;
+        // An arriving token lands where its node's label sits.
+        const ex = tok.node ? tok.node.x + 8 : tok.ex;
+        const ey = tok.node ? tok.node.y - 1 : tok.ey;
+        const v = 1 - e;
+        const x = v * v * tok.sx + 2 * v * e * tok.cx + e * e * ex;
+        const y = v * v * tok.sy + 2 * v * e * tok.cy + e * e * ey;
+        const a = tok.node ? Math.min(1, u * 3) * 0.85 : (1 - u) * 0.5;
+        ctx.fillStyle = `rgba(${line}, ${a})`;
+        ctx.fillText(tok.text, x, y);
+      }
+    }
+
+    function step(dt: number) {
+      t += dt;
+      if (t >= nextSpawn) {
+        const live = nodes.filter((n) => n.state !== 'dying').length;
+        if (live >= maxNodes()) prune(t);
+        else spawn(t);
+        nextSpawn = t + (small ? 1.2 : 0.62) + Math.random() * 0.3;
+      }
+      // Tokens land, become nodes and set off a pulse.
+      tokens = tokens.filter((tok) => {
+        if (t - tok.start < tok.duration) return true;
+        if (tok.node && tok.node.state === 'pending') {
+          tok.node.state = 'live';
+          tok.node.joined = t;
+        }
+        return false;
+      });
+      const ease = 1 - Math.exp(-dt * 3.2);
+      for (const n of [...nodes]) {
+        n.x += (n.tx - n.x) * ease;
+        n.y += (n.ty - n.y) * ease;
+        if (n.state === 'dying') {
+          n.alpha = Math.max(0, 1 - (t - n.joined) / 0.9);
+          if (n.alpha === 0) drop(n);
+        }
+      }
+    }
+
+    // A finished tree, for reduced motion and the first paint.
+    function grow(count: number) {
+      while (nodes.length < count) {
+        const n = makeNode(chooseParent(), pick(FRAGMENTS), -10);
+        n.state = 'live';
+        nodes.push(n);
+      }
+      layout();
+      for (const n of nodes) {
+        n.x = n.tx;
+        n.y = n.ty;
+      }
+    }
+
+    function resize() {
+      const rect = canvas.getBoundingClientRect();
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = Math.max(1, Math.round(rect.width));
+      height = Math.max(1, Math.round(rect.height));
+      const wasSmall = small;
+      small = width < 400;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      readTheme();
+      if (wasSmall !== small && !small) grow(Math.min(nodes.length + 4, maxNodes()));
+      layout();
+      if (reduced.matches) {
+        grow(maxNodes());
+      }
+      if (!running) {
+        for (const n of nodes) {
+          n.x = n.tx;
+          n.y = n.ty;
+        }
+      }
+      draw(t);
+    }
+
+    function loop(now: number) {
+      if (!running) return;
+      const dt = Math.min(0.05, (now - last) / 1000 || 0);
+      last = now;
+      step(dt);
+      draw(t);
+      frame = requestAnimationFrame(loop);
+    }
+
+    function start() {
+      if (running || reduced.matches || !visible || document.hidden) return;
+      running = true;
+      last = performance.now();
+      frame = requestAnimationFrame(loop);
+    }
+
+    function stop() {
+      running = false;
+      cancelAnimationFrame(frame);
+    }
+
+    grow(small ? 5 : 7);
+    new ResizeObserver(resize).observe(canvas);
+    new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting;
+        visible ? start() : stop();
+      },
+      { threshold: 0.05 },
+    ).observe(canvas);
+    document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+    reduced.addEventListener('change', () => {
+      stop();
+      if (reduced.matches) grow(maxNodes());
+      draw(t);
+      start();
+    });
+    light.addEventListener('change', () => {
+      readTheme();
+      draw(t);
+    });
+  }
+
+  const canvas = document.querySelector<HTMLCanvasElement>('.grove-canvas');
+  if (canvas) setup(canvas);
+</script>
+
+<style>
+  .grove {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    mask-image: linear-gradient(to right, transparent, #000 18%, #000 88%, transparent), linear-gradient(to bottom, #000 80%, transparent);
+    mask-composite: intersect;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 18%, #000 88%, transparent);
+  }
+
+  .grove-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+</style>
