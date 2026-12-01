@@ -1,0 +1,65 @@
+---
+import InnerPage from '../layouts/InnerPage.astro';
+import Prose from '../components/Prose.astro';
+import Table from '../components/Table.astro';
+import { benchmarks } from '../data/benchmarks';
+import { docsUrl } from '@parsec/brand/nav';
+
+const { htmlParse, realWorld } = await benchmarks();
+
+// One row per guide: what you have now, and the one thing that changes most.
+const guides: [string, string, string, string][] = [
+  ['selectolax', 'Python', 'moving-from-selectolax', 'One import. The API is selectolax’s; a few calls behave differently, and a few aren’t there yet.'],
+  ['Beautiful Soup', 'Python', 'moving-from-beautiful-soup', 'find_all() becomes CSS selectors or XPath, and the tree becomes the one a browser builds.'],
+  ['lxml.html and XPath', 'Python', 'moving-from-lxml', 'Your XPath moves as it is. .text and .tail become text nodes.'],
+  ['html5ever, scraper, kuchikiki', 'Rust', 'moving-from-html5ever', 'The same tree. Element references become node ids you read through the document.'],
+  ['Lexbor', 'C', 'moving-from-lexbor', 'Pointers become node numbers. The guide maps each lxb_ call to Parsec’s, C and Rust.'],
+];
+---
+
+<InnerPage
+  page="migration"
+  heading="Moving to Parsec"
+  lead="You already have a parser that works. These guides show what your code looks like after the move, task by task, and say plainly where the library you have now is still the better pick."
+>
+  <Table label="Migration guides by library">
+    <table>
+      <thead><tr><th scope="col">You use</th><th scope="col">From</th><th scope="col">What changes</th></tr></thead>
+      <tbody>
+        {
+          guides.map(([name, lang, slug, what]) => (
+            <tr>
+              <th scope="row"><a href={`${docsUrl}/${slug}/`}>{name}</a></th>
+              <td>{lang}</td>
+              <td>{what}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </Table>
+  <Prose>
+    <h2>What every guide has</h2>
+    <p>
+      A table of what maps to what, then the same jobs done both ways: reading a listing, cleaning a page, editing it, decoding bytes,
+      sharing it between threads. In the Python and Rust guides every example runs, the old library’s half against its current release and Parsec’s
+      against the one on PyPI and crates.io, so neither side is a sketch. None of them promises a drop-in swap. Even selectolax, whose API Parsec copies,
+      has differences worth reading before you change the import.
+    </p>
+
+    <h2>Is it worth it?</h2>
+    <p>
+      On speed, it depends on what you’re moving from. In Rust, on {htmlParse.pages} real pages, Parsec parsed {htmlParse.parsec} MB/s,
+      Lexbor {htmlParse.lexbor} and html5ever {htmlParse.html5ever}. Over {realWorld.pages.toLocaleString('en-GB')} pages from a real
+      crawl, html5ever’s process peaked at {realWorld.html5ever.peak} to Parsec’s {realWorld.parsec.peak}{
+        realWorld.html5ever.peakBytes < realWorld.parsec.peakBytes ? ', so if memory is what you’re short of, html5ever has the edge there' : ''
+      }. From Python, Parsec parses those pages 1.6 times as fast as selectolax and runs selectors
+      2.8 times as fast (<a href={`${docsUrl}/python/#speed`}>Python speed</a>). There’s no published comparison with Beautiful Soup or
+      lxml, so each of those guides ends with a way to time both on your own pages, which is the number that counts anyway.
+    </p>
+    <p>
+      Speed isn’t the only reason. Parsec’s pages can be shared between threads, its tree is the one a browser builds, and it reads bytes
+      in any encoding the way a browser does. The <a href="/benchmarks/">benchmarks</a> have every figure and how it was measured.
+    </p>
+  </Prose>
+</InnerPage>

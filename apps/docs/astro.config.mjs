@@ -39,7 +39,10 @@ export default defineConfig({
         },
         { label: 'CSS', items: [{ slug: 'css', label: 'CSS syntax' }, 'css/values', 'css/cascade'] },
         { label: 'JavaScript, XML and URLs', items: ['javascript', 'xml', 'url'] },
-        { label: 'Coming from Lexbor', items: ['comparison-with-lexbor', 'moving-from-lexbor'] },
+        {
+          label: 'Moving to Parsec',
+          items: ['moving-from-selectolax', 'moving-from-beautiful-soup', 'moving-from-lxml', 'moving-from-html5ever', 'moving-from-lexbor', 'comparison-with-lexbor'],
+        },
         {
           label: 'How it is built',
           items: [

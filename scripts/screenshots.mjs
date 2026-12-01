@@ -32,6 +32,7 @@ const pages = [
   ['benchmarks', `${siteBase}/benchmarks/`],
   ['benchmarks-methodology', `${siteBase}/benchmarks/methodology/`],
   ['parsec-vs-lexbor', `${siteBase}/parsec-vs-lexbor/`],
+  ['migration', `${siteBase}/migration/`],
   ['standards', `${siteBase}/standards/`],
   ['architecture', `${siteBase}/architecture/`],
   ['security', `${siteBase}/security/`],
