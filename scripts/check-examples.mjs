@@ -15,6 +15,9 @@
 // - C: whole programs (with main) compile against the release's C library
 //   and run; every other block must use only names parsec.h declares.
 //
+// The migration guides put other libraries' code beside Parsec's, and that
+// runs too, against the releases in OTHERS: the versions each guide names.
+//
 // A block whose fence says `norun` is skipped: signatures, other libraries'
 // code, shell sessions. PRELUDE gives a page the names its examples use
 // without defining (a URL, a page's bytes).
@@ -29,6 +32,10 @@ const WORK = join(tmpdir(), 'parsec-examples');
 const only = process.argv.slice(2);
 const want = (lang) => only.length === 0 || only.includes(lang);
 
+const OTHERS = {
+  python: ['selectolax==1.0.2', 'beautifulsoup4==4.15.0', 'lxml==6.2.1', 'cssselect==1.6.0'],
+  rust: ['scraper = "=0.29.0"', 'kuchikiki = "=0.8.2"', 'html5ever = "=0.40.1"', 'markup5ever_rcdom = "=0.40.1"'],
+};
 const PAGE_HTML = '<title>Shop</title><ul><li class=item data-sku=A1><a href=/a>Kettle</a> <span class=price>£24</span><li class=item data-sku=B2><a href=/b>Toaster</a> <span class=price>£31</span></ul>';
 const SJIS_URL = 'data:text/html;charset=shift_jis;base64,' + Buffer.from('<p>café</p>').toString('base64');
 const PRELUDE = {
@@ -89,7 +96,7 @@ if (want('python') && blocks.python.length) {
   mkdirSync(dir, { recursive: true });
   const py = join(dir, 'venv', 'bin', 'python');
   if (!existsSync(py)) run('python3', ['-m', 'venv', join(dir, 'venv')]);
-  run(py, ['-m', 'pip', 'install', '-q', `parsec-web==${VERSION}`]);
+  run(py, ['-m', 'pip', 'install', '-q', `parsec-web==${VERSION}`, ...OTHERS.python]);
   // One interpreter per page; each block exec'd in the page's namespace.
   const runner = `
 import ast, json, sys, traceback
@@ -196,7 +203,8 @@ if (want('rust') && blocks.rust.length) {
     .map((c) => `${c} = "=${VERSION}"`)
     .concat(`parsec-xml = { version = "=${VERSION}", features = ["xpath"] }`)
     // encoding.md has you add encoding_rs yourself to name an encoding.
-    .concat('encoding_rs = "0.8"');
+    .concat('encoding_rs = "0.8"')
+    .concat(OTHERS.rust);
   writeFileSync(
     join(dir, 'Cargo.toml'),
     `[package]\nname = "doc-examples"\nversion = "0.0.0"\nedition = "2024"\npublish = false\n\n[dependencies]\n${deps.join('\n')}\n`,

@@ -32,6 +32,7 @@ const pages = [
   ['benchmarks', `${siteBase}/benchmarks/`],
   ['benchmarks-methodology', `${siteBase}/benchmarks/methodology/`],
   ['parsec-vs-lexbor', `${siteBase}/parsec-vs-lexbor/`],
+  ['migration', `${siteBase}/migration/`],
   ['standards', `${siteBase}/standards/`],
   ['architecture', `${siteBase}/architecture/`],
   ['security', `${siteBase}/security/`],
@@ -44,6 +45,8 @@ const pages = [
   ['docs-home', `${docsBase}/`],
   ['docs-getting-started', `${docsBase}/getting-started/`],
   ['docs-install', `${docsBase}/install/`],
+  ['docs-moving-from-selectolax', `${docsBase}/moving-from-selectolax/`],
+  ['docs-moving-from-html5ever', `${docsBase}/moving-from-html5ever/`],
 ];
 const only = args.only?.split(',');
 const lighthouse = fileURLToPath(new URL('../node_modules/lighthouse/cli/index.js', import.meta.url));

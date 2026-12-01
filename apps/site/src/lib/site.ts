@@ -106,6 +106,14 @@ export const pages = {
     description:
       'A fair comparison of Parsec and Lexbor 3.0.1: what each library has, where Lexbor is still ahead, and how the speed and memory figures were measured.',
   },
+  migration: {
+    path: '/migration/',
+    title: 'Moving to Parsec from selectolax, Beautiful Soup, lxml or html5ever | Parsec',
+    cardTitle: 'Moving to Parsec',
+    cardSubtitle: 'From selectolax, Beautiful Soup, lxml, html5ever, scraper, kuchikiki or Lexbor.',
+    description:
+      'Guides for moving to Parsec from selectolax, Beautiful Soup, lxml, html5ever, scraper, kuchikiki and Lexbor: what maps to what, what changes, and where the other library is still the better pick.',
+  },
   standards: {
     path: '/standards/',
     title: 'Standards and conformance: every suite Parsec runs | Parsec',
