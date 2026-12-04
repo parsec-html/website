@@ -1,6 +1,8 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import { codeTheme } from '@parsec/brand/code-theme';
+import { satteri } from '@astrojs/markdown-satteri';
+import stackWideTables from './src/stack-wide-tables.mjs';
 
 export default defineConfig({
   site: 'https://docs.parsec.tools',
@@ -8,6 +10,9 @@ export default defineConfig({
   // Starlight turns on link prefetching, a script on every page; the docs
   // are small enough that the next page arrives quickly without it.
   prefetch: false,
+  markdown: {
+    processor: satteri({ hastPlugins: [stackWideTables()] }),
+  },
   integrations: [
     starlight({
       title: 'Parsec',
@@ -75,8 +80,44 @@ export default defineConfig({
       routeMiddleware: './src/routeData.ts',
       expressiveCode: {
         themes: [codeTheme],
-        // Inline the code block styles rather than a separate render-blocking request.
-        emitExternalStylesheet: false,
+        // The code block styles go in their own file. Inlined, they reached
+        // the .mdx pages as <style set:html="..."> under Astro 7's MDX
+        // compiler, so code on those pages had no styles at all.
+        emitExternalStylesheet: true,
+        // Long lines wrap so no code block scrolls sideways, keeping their
+        // indent plus two characters. Wrapping writes style attributes, and
+        // each distinct one would need its own hash in the CSP header, so the
+        // plugin below turns a line's indent into a class and drops the
+        // block's longest-line length, which only sets a minimum width. The
+        // indent stops at 16 characters so a phone still has room for text.
+        defaultProps: { wrap: true, hangingIndent: 2 },
+        plugins: [
+          {
+            name: 'wrap-without-style-attributes',
+            baseStyles: Array.from({ length: 17 }, (_, n) => `.ec-line.ec-indent-${n} .code{--ecIndent:${n}ch}`).join(''),
+            hooks: {
+              postprocessRenderedBlock: ({ renderData }) => {
+                const visit = (node) => {
+                  const style = node.properties?.style;
+                  if (typeof style === 'string') {
+                    const rules = style.split(';').filter((rule) => {
+                      const indent = rule.match(/^\s*--ecIndent:\s*(\d+)ch\s*$/);
+                      if (indent) {
+                        const className = node.properties.className ?? [];
+                        node.properties.className = [...className, `ec-indent-${Math.min(Number(indent[1]), 16)}`];
+                      }
+                      return !indent && !/^\s*--ecMaxLine:/.test(rule);
+                    });
+                    if (rules.join('').trim()) node.properties.style = rules.join(';');
+                    else delete node.properties.style;
+                  }
+                  node.children?.forEach(visit);
+                };
+                visit(renderData.blockAst);
+              },
+            },
+          },
+        ],
         useStarlightDarkModeSwitch: false,
         useStarlightUiThemeColors: false,
         styleOverrides: {

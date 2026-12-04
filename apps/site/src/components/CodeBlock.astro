@@ -18,7 +18,7 @@ const { code, lang = 'rust', label, class: className } = Astro.props;
 
 <figure class:list={['code', className]}>
   {label && <figcaption class="code-label">{label}</figcaption>}
-  <Code code={code.trim()} lang={lang} theme={codeTheme} />
+  <Code code={code.trim()} lang={lang} theme={codeTheme} wrap />
 </figure>
 
 <style>
