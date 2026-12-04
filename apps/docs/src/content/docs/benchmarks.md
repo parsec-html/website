@@ -292,13 +292,13 @@ A time is the median of at least five runs after one warm-up, more for small sou
 
 | | Parsec MB/s | oxc MB/s | swc MB/s | Parsec peak | oxc peak | swc peak | Parsec vs oxc | Parsec vs swc |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| react-dom 19.2.0, 0.54 MB | 334 | 288 | 140 | 2.9 MB | 4.2 MB | 5.1 MB | 1.16× | 2.39× |
-| three.js 0.181.0, 0.63 MB | 389 | 391 | 187 | 3.3 MB | 4.2 MB | 5.4 MB | 0.99× | 2.08× |
-| typescript.js 5.9.3, 9.11 MB | 370 | 355 | 142 | 44.4 MB | 67.1 MB | 90.5 MB | 1.04× | 2.61× |
-| Inline scripts, 1.30 MB | 221 to 652 | 253 to 675 | 87 to 200 | | | | 0.79× to 1.09× | 2.33× to 3.26× |
-| **All, 11.58 MB** | **380** | **363** | **147** | | | | **1.05×** | **2.59×** |
+| react-dom 19.2.0, 0.54 MB | 328 | 287 | 138 | 2.9 MB | 4.2 MB | 5.1 MB | 1.14× | 2.37× |
+| three.js 0.181.0, 0.63 MB | 383 | 385 | 186 | 3.3 MB | 4.2 MB | 5.4 MB | 0.99× | 2.06× |
+| typescript.js 5.9.3, 9.11 MB | 363 | 350 | 153 | 44.4 MB | 67.1 MB | 90.5 MB | 1.04× | 2.37× |
+| Inline scripts, 1.30 MB | 223 to 654 | 254 to 682 | 86 to 201 | | | | 0.76× to 1.10× | 2.28× to 3.25× |
+| **All, 11.58 MB** | **373** | **358** | **156** | | | | **1.04×** | **2.40×** |
 
-Parsec is ahead of swc on every source and holds less memory than either on every one. It's ahead of oxc on react-dom, typescript.js and the larger inline scripts of nytimes and ebay, level on three.js, and behind on the small inline scripts: 0.79× on mdn's 0.3 KB, 0.81× on python-stdtypes and 0.84× on whatwg's 0.2 KB, where each parse's fixed cost counts most. Five rounds of changes didn't move that past noise, so [#190](https://github.com/parsec-html/parsec/issues/190) is closed. [#215](https://github.com/parsec-html/parsec/pull/215), [#236](https://github.com/parsec-html/parsec/pull/236), [#239](https://github.com/parsec-html/parsec/pull/239) and [#249](https://github.com/parsec-html/parsec/pull/249) took it from 0.57× oxc's speed to 1.05×. On 28 November 2026, the median of three runs interleaved with three of `main` before #249, with the one-minute load at 5 to 10 (higher than the 3 these tables aim for); the totals of the three were 380, 380 and 383 MB/s.
+Parsec is ahead of swc on every source. It holds less memory than oxc on every one, and less than swc on 10 of the 14: swc's peak is lower on the inline scripts of ebay, stackoverflow and both Wikipedia pages. It's ahead of oxc on react-dom, typescript.js and the larger inline scripts of nytimes and ebay, level on three.js, and behind on the other nine inline scripts, at 0.76× to 0.97×. The smallest are furthest behind: 0.76× on mdn's 0.3 KB, 0.80× on python-stdtypes and 0.92× on whatwg's 0.2 KB, where each parse's fixed cost counts most. Five rounds of changes didn't move that past noise, so [#190](https://github.com/parsec-html/parsec/issues/190) is closed. [#215](https://github.com/parsec-html/parsec/pull/215), [#236](https://github.com/parsec-html/parsec/pull/236), [#239](https://github.com/parsec-html/parsec/pull/239) and [#249](https://github.com/parsec-html/parsec/pull/249) took it from 0.57× oxc's speed to 1.04×. The figures are the committed run of 29 November 2026, [`bench/results/2026-11-29-m2-max/js.json`](https://github.com/parsec-html/parsec/blob/main/bench/results/2026-11-29-m2-max/js.json), the same run parsec.tools reads; the one-minute load was 3.1 when it finished. A second run on 4 December, with the load between 2 and 3, put Parsec and oxc within 4% of these times on every source of 1 KB or more, and swc within 7%.
 
 Every tree is the one acorn gives: `crates/parsec-js/scripts/compare-acorn.sh --bench` parses all 107 sources with acorn 8.19.0 and with Parsec and finds no difference.
 
