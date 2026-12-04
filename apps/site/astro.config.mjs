@@ -9,7 +9,8 @@ export default defineConfig({
     sitemap(),
   ],
   markdown: {
-    shikiConfig: { theme: codeTheme },
+    // wrap: long code lines wrap instead of scrolling the block sideways.
+    shikiConfig: { theme: codeTheme, wrap: true },
   },
   vite: {
     // Native modules used only at build time for the social cards.

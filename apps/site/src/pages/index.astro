@@ -426,8 +426,8 @@ const installs = [
     font-family: var(--pc-mono);
     font-size: 0.84rem;
     line-height: 1.6;
-    white-space: pre;
-    overflow-x: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
 
   .parse-errors ul {
@@ -478,6 +478,14 @@ const installs = [
     border-bottom: 1px solid var(--pc-border);
     text-align: left;
     vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 30rem) {
+    th,
+    td {
+      padding: 12px 8px;
+    }
   }
 
   tbody tr:last-child th,
@@ -495,11 +503,9 @@ const installs = [
   tbody th {
     color: var(--pc-text-strong);
     font-weight: 600;
-    white-space: nowrap;
   }
 
   .components td:nth-child(2) {
-    min-width: 22ch;
     color: var(--pc-muted);
   }
 

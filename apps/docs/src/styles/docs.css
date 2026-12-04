@@ -220,14 +220,69 @@ h1#_top {
   font-weight: 500;
 }
 
-/* Settings tables: names and defaults stay on one line, descriptions get
-   room, and the table scrolls sideways on a phone instead of squeezing. */
-.sl-markdown-content td:not(:last-child):not(:where(.not-content *)) {
-  white-space: nowrap;
+/* Tables wrap to fit the column instead of scrolling sideways. Starlight
+   makes a table a scrolling block; a long name or URL breaks anywhere. */
+.sl-markdown-content table:not(:where(.not-content *)) {
+  display: table;
+  width: 100%;
 }
 
-.sl-markdown-content td:last-child:not(:where(.not-content *)) {
-  min-width: 18rem;
+.sl-markdown-content :is(th, td, th code, td code):not(:where(.not-content *)) {
+  overflow-wrap: anywhere;
+}
+
+/* A table with eight or more columns can't fit a phone even wrapped, so
+   there each row becomes a card: the first cell as its title, then every
+   value beside its column's heading. src/stack-wide-tables.mjs marks these
+   tables and labels their cells. */
+@media (max-width: 40rem) {
+  .sl-markdown-content table.stack,
+  .sl-markdown-content table.stack :is(tbody, tr, td, th) {
+    display: block;
+  }
+
+  .sl-markdown-content table.stack {
+    position: relative;
+  }
+
+  .sl-markdown-content table.stack thead {
+    position: absolute;
+    width: 1px;
+    min-width: 0;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .sl-markdown-content table.stack tr {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--pc-border);
+  }
+
+  .sl-markdown-content table.stack :is(td, th) {
+    margin: 0;
+    padding: 3px 0;
+    border: 0;
+    text-align: right;
+  }
+
+  .sl-markdown-content table.stack :is(td, th)[data-label] {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .sl-markdown-content table.stack :is(td, th)[data-label]::before {
+    content: attr(data-label);
+    color: var(--pc-muted);
+    text-align: left;
+  }
+
+  .sl-markdown-content table.stack :is(td, th):first-child {
+    text-align: left;
+    color: var(--pc-text-strong);
+    font-weight: 600;
+  }
 }
 
 .sl-markdown-content tr:nth-child(2n):not(:where(.not-content *)) {
@@ -302,6 +357,17 @@ mobile-starlight-toc nav summary {
   box-shadow: var(--pc-focus);
 }
 
+/* Wrapped code may break a long token (a URL, a path) anywhere, and a
+   line's leading spaces may wrap too; without this either one can still
+   push the block wider than a phone. */
+.expressive-code .ec-line .code {
+  overflow-wrap: anywhere;
+}
+
+.expressive-code pre.wrap .ec-line .code span.indent {
+  white-space: pre-wrap;
+}
+
 /* Expressive Code frames */
 .expressive-code {
   margin-block: 1.4rem;
@@ -349,5 +415,17 @@ a.skip-link {
     --sl-color-accent: #8a5a00;
     --sl-color-accent-high: #5e3d00;
     --sl-color-backdrop-overlay: rgba(245, 247, 249, 0.7);
+  }
+}
+
+/* Tabs: on a phone the labels tighten, and wrap to a second row before
+   they would scroll sideways. */
+[role='tablist'] {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 40rem) {
+  .tab > [role='tab'] {
+    padding-inline: 0.9rem;
   }
 }
