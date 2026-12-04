@@ -4,8 +4,22 @@
 // build, so a deploy never shows a number nobody checked.
 const userAgent = 'parsec.tools build (https://github.com/parsec-html/website)';
 
+/**
+ * Headers for a build-time fetch. GitHub's API allows 60 unauthenticated
+ * calls an hour per IP, which a shared CI runner can use up, so a
+ * GITHUB_TOKEN in the environment goes with calls to api.github.com, and
+ * to nowhere else.
+ */
+export function buildHeaders(url: string, accept?: string): Record<string, string> {
+  const headers: Record<string, string> = { 'User-Agent': userAgent };
+  if (accept) headers.Accept = accept;
+  const token = process.env.GITHUB_TOKEN;
+  if (token && new URL(url).host === 'api.github.com') headers.Authorization = `Bearer ${token}`;
+  return headers;
+}
+
 async function json<T>(url: string): Promise<T> {
-  const response = await fetch(url, { headers: { 'User-Agent': userAgent, Accept: 'application/json' } });
+  const response = await fetch(url, { headers: buildHeaders(url, 'application/json') });
   if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
   return (await response.json()) as T;
 }
@@ -54,7 +68,7 @@ export async function suite(name: string): Promise<Suite> {
 const raw = (ref: string, path: string) => `https://raw.githubusercontent.com/parsec-html/parsec/${ref}/${path}`;
 
 async function text(url: string): Promise<string> {
-  const response = await fetch(url, { headers: { 'User-Agent': userAgent } });
+  const response = await fetch(url, { headers: buildHeaders(url) });
   if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
   return response.text();
 }
