@@ -52,6 +52,11 @@ const { class: className } = Astro.props;
     overflow-wrap: anywhere;
   }
 
+  /* In a table, `anywhere` lets a column shrink below its longest word and split "HTML" into letters. */
+  .prose :where(td, th) a {
+    overflow-wrap: break-word;
+  }
+
   .prose a:hover {
     text-decoration-color: var(--pc-accent);
   }
