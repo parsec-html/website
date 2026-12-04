@@ -159,8 +159,8 @@ const fmt = (n: number) => n.toLocaleString('en-GB');
     </p>
     <ul>{jsSmallScripts.map((s) => <li>{s.source}: {s.ratio}× oxc's speed</li>)}</ul>
     <p>
-      The lexer alone: {jsLexer.parsec} MB/s against oxc's {jsLexer.oxc} and swc's {jsLexer.swc} (run on {jsLexer.date}). A smaller token type didn't close the gap on the small scripts when measured, so the work left in{" "}
-      <a href="https://github.com/parsec-html/parsec/issues/190">#190</a> is the parser's own cost per node, with no API change.
+      The lexer alone: {jsLexer.parsec} MB/s against oxc's {jsLexer.oxc} and swc's {jsLexer.swc} (run on {jsLexer.date}). Five rounds of changes, a smaller token type among them, didn't move the gap on the small scripts past noise, so{" "}
+      <a href="https://github.com/parsec-html/parsec/issues/190">#190</a> is closed and this page keeps showing where oxc wins.
     </p>
 
     <h2 id="run-it">Run it yourself</h2>
