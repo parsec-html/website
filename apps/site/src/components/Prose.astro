@@ -122,4 +122,12 @@ const { class: className } = Astro.props;
     color: var(--pc-muted);
     font-weight: 500;
   }
+
+  /* On a phone, a three-column table needs the padding back to fit its longest words. */
+  @media (max-width: 420px) {
+    .prose th,
+    .prose td {
+      padding-inline: 6px;
+    }
+  }
 </style>
