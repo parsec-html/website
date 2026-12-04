@@ -43,7 +43,12 @@ jobs:
         run: |
           if [ -n "$TOKEN" ]; then echo "HAS_TOKEN=true" >> "$GITHUB_ENV"; echo "token: set"; else echo "token: missing"; fi
       - run: pnpm install --frozen-lockfile
+      # The build reads Parsec's bench results and conformance history from
+      # GitHub's API; unauthenticated, a shared runner's IP can run out of
+      # its 60 calls an hour. The workflow's own token is read-only.
       - run: pnpm build
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - run: pnpm check
       - name: Deploy parsec.tools
         if: env.HAS_TOKEN == 'true'
