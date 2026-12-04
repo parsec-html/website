@@ -52,6 +52,11 @@ const { class: className } = Astro.props;
     overflow-wrap: anywhere;
   }
 
+  /* In a table, `anywhere` lets a column shrink below its longest word and split "HTML" into letters. */
+  .prose :where(td, th) a {
+    overflow-wrap: break-word;
+  }
+
   .prose a:hover {
     text-decoration-color: var(--pc-accent);
   }
@@ -121,5 +126,13 @@ const { class: className } = Astro.props;
   .prose th {
     color: var(--pc-muted);
     font-weight: 500;
+  }
+
+  /* On a phone, a three-column table needs the padding back to fit its longest words. */
+  @media (max-width: 420px) {
+    .prose th,
+    .prose td {
+      padding-inline: 6px;
+    }
   }
 </style>

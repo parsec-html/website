@@ -29,6 +29,8 @@ const canonicalUrl = canonical ? new URL(canonical) : pageUrl;
 const isHome = Astro.url.pathname === '/';
 const structured = isHome ? [organization, website, ...jsonLd] : jsonLd;
 
+const feeds = [{ title: 'Parsec blog', href: new URL('/blog/rss.xml', site).href }];
+
 const cloudflareToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN;
 ---
 
@@ -42,6 +44,7 @@ const cloudflareToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN;
       image={new URL(image, site)}
       type={type}
       jsonLd={structured}
+      feeds={feeds}
       publishedTime={publishedTime}
       modifiedTime={modifiedTime}
       noindex={noindex}

@@ -1,0 +1,96 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import Prose from '../../components/Prose.astro';
+import { site, breadcrumbs } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog');
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const path = `/blog/${post.id}/`;
+const format = (date: Date) => date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+const article = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: post.data.title,
+  description: post.data.description,
+  datePublished: post.data.date.toISOString(),
+  dateModified: (post.data.updated ?? post.data.date).toISOString(),
+  author: { '@type': 'Person', name: post.data.author },
+  publisher: { '@type': 'Organization', name: 'Parsec', url: site.href },
+  mainEntityOfPage: new URL(path, site).href,
+  url: new URL(path, site).href,
+  image: new URL(`/og/blog/${post.id}.png`, site).href,
+};
+---
+
+<Layout
+  title={`${post.data.title} | Parsec blog`}
+  description={post.data.description}
+  image={`/og/blog/${post.id}.png`}
+  type="article"
+  publishedTime={post.data.date}
+  modifiedTime={post.data.updated}
+  jsonLd={[article, breadcrumbs([['Blog', '/blog/'], [post.data.title, path]])]}
+>
+  <article class="pc-container article">
+    <header class="article-head">
+      <p class="article-meta">
+        <a href="/blog/">Blog</a>
+        <span aria-hidden="true">/</span>
+        <time datetime={post.data.date.toISOString()}>{format(post.data.date)}</time>
+        <span aria-hidden="true">/</span>
+        <span>{post.data.author}</span>
+      </p>
+      <h1 class="pc-h1">{post.data.title}</h1>
+      <p class="pc-lead">{post.data.description}</p>
+    </header>
+    <Prose>
+      <Content />
+    </Prose>
+  </article>
+</Layout>
+
+<style>
+  .article {
+    padding-block: clamp(48px, 8vw, 96px) clamp(72px, 10vw, 128px);
+  }
+
+  .article-head {
+    max-width: 760px;
+    margin-bottom: clamp(40px, 6vw, 64px);
+  }
+
+  .article-head .pc-h1 {
+    font-size: clamp(2.2rem, 1.6rem + 2.6vw, 3.6rem);
+  }
+
+  .article-head .pc-lead {
+    margin-top: 20px;
+    font-size: 1.15rem;
+  }
+
+  .article-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0 0 20px;
+    color: var(--pc-muted);
+    font-size: 0.9rem;
+  }
+
+  .article-meta a {
+    color: var(--pc-muted);
+    text-decoration: none;
+  }
+
+  .article-meta a:hover {
+    color: var(--pc-text-strong);
+  }
+
+</style>
