@@ -1,0 +1,85 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import { pages, breadcrumbs } from '../../lib/site';
+
+const page = pages.blog;
+const posts = (await getCollection('blog')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const format = (date: Date) => date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+---
+
+<Layout title={page.title} description={page.description} image="/og/blog.png" jsonLd={[breadcrumbs([['Blog', '/blog/']])]}>
+  <PageHeader title="Blog" lead={page.description}>
+    <p class="feed"><a href="/blog/rss.xml">RSS feed</a></p>
+  </PageHeader>
+
+  <div class="pc-container">
+    <ol class="posts">
+      {
+        posts.map((post) => (
+          <li class="post">
+            <a href={`/blog/${post.id}/`} class="post-link">
+              <time datetime={post.data.date.toISOString()}>{format(post.data.date)}</time>
+              <h2 class="pc-h3">{post.data.title}</h2>
+              <p>{post.data.description}</p>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</Layout>
+
+<style>
+  .feed {
+    margin: 20px 0 0;
+    font-size: 0.92rem;
+  }
+
+  .feed a {
+    color: var(--pc-muted);
+  }
+
+  .posts {
+    margin: 0 0 clamp(72px, 10vw, 128px);
+    padding: 0;
+    list-style: none;
+    max-width: 760px;
+  }
+
+  .post {
+    border-top: 1px solid var(--pc-border);
+  }
+
+  .post:last-child {
+    border-bottom: 1px solid var(--pc-border);
+  }
+
+  .post-link {
+    display: block;
+    padding: 28px 0;
+    text-decoration: none;
+  }
+
+  .post-link time {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--pc-muted);
+    font-size: 0.88rem;
+  }
+
+  .post-link h2 {
+    transition: color var(--pc-fast) var(--pc-ease);
+  }
+
+  .post-link:hover h2 {
+    color: var(--pc-accent-text);
+  }
+
+  .post-link p {
+    margin: 10px 0 0;
+    color: var(--pc-muted);
+    line-height: 1.6;
+  }
+</style>

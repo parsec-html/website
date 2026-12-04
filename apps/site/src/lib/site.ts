@@ -160,6 +160,13 @@ export const pages = {
     cardSubtitle: 'Every change people using Parsec would notice.',
     description: 'Every release of Parsec and what changed in it, from its CHANGELOG.md.',
   },
+  blog: {
+    path: '/blog/',
+    title: 'Blog | Parsec',
+    cardTitle: 'Blog',
+    cardSubtitle: 'Releases, benchmarks and what parsing the real web teaches.',
+    description: 'Posts about Parsec: releases, benchmarks, the standards, and what the pages people actually send teach a parser.',
+  },
   contributing: {
     path: '/contributing/',
     title: 'Contributing to Parsec | Parsec',

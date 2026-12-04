@@ -1,6 +1,8 @@
 // Parsec's own ROADMAP.md and CHANGELOG.md, fetched from its main branch at
 // build time and rendered here, so the site never keeps a copy that drifts.
 import { defineCollection } from 'astro:content';
+import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
 import { getRepoMarkdown } from './lib/data';
 
 const repo = defineCollection({
@@ -29,4 +31,15 @@ const repo = defineCollection({
   },
 });
 
-export const collections = { repo };
+const blog = defineCollection({
+  loader: glob({ pattern: '**/[^_]*.md', base: './src/content/blog' }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    date: z.coerce.date(),
+    updated: z.coerce.date().optional(),
+    author: z.string().default('James Conway'),
+  }),
+});
+
+export const collections = { repo, blog };

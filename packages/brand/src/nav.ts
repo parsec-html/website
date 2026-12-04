@@ -9,4 +9,5 @@ export const navItems = [
   { label: 'Technologies', href: `${siteUrl}/technologies/` },
   { label: 'Benchmarks', href: `${siteUrl}/benchmarks/` },
   { label: 'Docs', href: `${docsUrl}/` },
+  { label: 'Blog', href: `${siteUrl}/blog/` },
 ];
