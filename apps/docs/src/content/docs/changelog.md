@@ -1,9 +1,14 @@
 ---
 title: Changelog
-description: "Parsec 0.3.1 came out on 28 November 2026, with the C library on the GitHub release."
+description: "Parsec 0.4.0 came out on 21 December 2026, with the C library on the GitHub release."
 ---
 
-Parsec 0.3.1 came out on 28 November 2026, with the C library on the [GitHub release](https://github.com/parsec-html/parsec/releases/tag/v0.3.1). 0.3.0, on 25 November, was the first release as `parsec-web` on crates.io, PyPI and npm; before it, 0.1.0 and 0.2.0 went out as `parsec-html`. [CHANGELOG.md](https://github.com/parsec-html/parsec/blob/main/CHANGELOG.md) has every release in full; this page has 0.3.1 and 0.3.0 in short and 0.1.0 in detail.
+Parsec 0.4.0 came out on 21 December 2026, with the C library on the [GitHub release](https://github.com/parsec-html/parsec/releases/tag/v0.4.0). 0.3.0, on 25 November, was the first release as `parsec-web` on crates.io, PyPI and npm; before it, 0.1.0 and 0.2.0 went out as `parsec-html`. [CHANGELOG.md](https://github.com/parsec-html/parsec/blob/main/CHANGELOG.md) has every release in full; this page has 0.4.0, 0.3.1 and 0.3.0 in short and 0.1.0 in detail.
+
+## 0.4.0, 21 December 2026
+
+- **`using` declarations.** `parsec-js` reads `using` and `await using`, the Explicit Resource Management syntax TC39 finished for ECMAScript 2027, with its early errors; `using` on its own is still a name. In ESTree JSON the declaration's `kind` is `"using"` or `"await using"`. test262's 484 files for it pass.
+- **Breaking (Rust only).** `parsec_js::ast::VarKind` has two more variants, `Using` and `AwaitUsing`. The Python, Node, WebAssembly and C bindings hand over ESTree JSON and don't change.
 
 ## 0.3.1, 28 November 2026
 
