@@ -1,6 +1,6 @@
 ---
 title: JavaScript
-description: "parsec-js parses ECMAScript 2025 scripts and modules to a tree and ESTree JSON, with scopes, module records, diagnostics and page state read without running it."
+description: "parsec-js parses ECMAScript 2025 scripts and modules, and `using` declarations, to a tree and ESTree JSON, with scopes, module records, diagnostics and page state read without running it."
 ---
 
 `parsec-js` is Parsec's JavaScript parser, written from scratch. It's a parser, not an engine: nothing in it runs code, and nothing ever will. It has the lexer from [M9](/roadmap/#m9-javascript-tokens) and, from [M10](/roadmap/#m10-javascript-syntax-tree), a parser for scripts: `parse_script` gives a tree with a span on every node, and `Ast::to_estree` writes it as acorn's ESTree JSON. Both shipped in 0.3.0. This page covers the lexer; modules come next.
@@ -34,7 +34,7 @@ assert!(ast.to_estree(src).contains(r#""type":"ArrowFunctionExpression""#));
 `parse_script(src)` parses a script. `parse(src, &options)` takes `Options`: `source_type` (`SourceType::Script` or `SourceType::Module`; a module is strict, may `await` at the top, and has `import` and `export`) and `limits`. The result is an `Ast` or the first syntax error as a `Diagnostic`.
 
 - **The tree.** Every node lives in one arena as a `Node`, an enum with a variant per ESTree type, addressed by `NodeId`. `ast.node(id)` reads one, `ast.span(id)` gives its byte range in the source, and `ast.get(list)` turns a `List` (a statement body, arguments, properties) into a slice of ids. Comments are kept on the side, in `ast.comments()`.
-- **Everything ECMAScript 2025 allows,** with Annex B's additions for sloppy scripts: destructuring, classes with private names and static blocks, async functions and generators, optional chaining, automatic semicolon insertion, and in modules every `import` and `export` form, `import.meta`, dynamic `import()`, top-level `await` and import attributes (`with { type: "json" }`).
+- **Everything ECMAScript 2025 allows, and `using` declarations,** with Annex B's additions for sloppy scripts: destructuring, classes with private names and static blocks, async functions and generators, optional chaining, automatic semicolon insertion, and in modules every `import` and `export` form, `import.meta`, dynamic `import()`, top-level `await` and import attributes (`with { type: "json" }`).
 - **No backtracking.** The parser chooses each `/` and `}` goal for the lexer, and reads arrow parameters and assignment patterns once, turning the cover grammar into patterns in place.
 
 ### ESTree out
@@ -232,7 +232,7 @@ let at16 = index.line_col_utf16(token.span.start); // what editors and JS tools 
 
 ## Conformance
 
-[test262](https://github.com/tc39/test262), the official ECMAScript suite, runs in CI on every pull request, and the counts are in each run's summary ([Conformance](/conformance/)). Every test262 file that should parse does, 48,408 of them, scripts and modules; of the 4,374 that shouldn't, 3,824 fail to parse, and the other 550 are early errors (a name declared twice, a regular expression's own grammar) that come with scope analysis in M11. For the lexer alone, all 49,655 files tokenize. Of the 4,676 files that shouldn't parse, the lexer catches the 267 whose fault is in the tokens; the rest need the parser.
+[test262](https://github.com/tc39/test262), the official ECMAScript suite, runs in CI on every pull request, and the counts are in each run's summary ([Conformance](/conformance/)). Every test262 file that should parse does, 48,852 of them, scripts and modules, and all 4,435 that shouldn't are caught: by the parser, or by `early_errors` for what only shows in the whole tree (a name declared twice, a regular expression's own grammar). For the lexer alone, all 49,655 files tokenize. Of the 4,676 files that shouldn't parse, the lexer catches the 267 whose fault is in the tokens; the rest need the parser.
 
 ## Data from scripts
 
@@ -396,7 +396,7 @@ The lexer only finds where a regular expression literal ends. What's between the
 
 ### Conformance
 
-With `early_errors`, all 4,374 of test262's parse negatives fail and all 48,408 files that should parse still do. The harness doesn't skip any negative for the kind of error it has; the only files it leaves out are the module fixtures, which aren't tests, and those using syntax past ES2025.
+With `early_errors`, all 4,435 of test262's parse negatives fail and all 48,852 files that should parse still do. The harness doesn't skip any negative for the kind of error it has; the only files it leaves out are the module fixtures, which aren't tests, and those using syntax past ES2025 other than `using` declarations.
 
 ## Modules
 
