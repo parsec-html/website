@@ -37,7 +37,7 @@ Short answers to what people ask first about Parsec, each pointing at the page w
 
 ## Can I use Parsec today?
 
-Yes. 0.3.1 is on crates.io, PyPI and npm as `parsec-web`: `cargo add parsec-web` and `use parsec`. Up to 0.2 it was `parsec-html`. Until 1.0, a minor release can change the API and a patch release won't. [Getting started](/rust/) has the details.
+Yes. 0.4.0 is on crates.io, PyPI and npm as `parsec-web`: `cargo add parsec-web` and `use parsec`. Up to 0.2 it was `parsec-html`. Until 1.0, a minor release can change the API and a patch release won't. [Getting started](/rust/) has the details.
 
 ## When was the first release?
 

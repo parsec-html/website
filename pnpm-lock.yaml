@@ -67,8 +67,8 @@ importers:
         version: 5.9.3
     devDependencies:
       parsec-web:
-        specifier: 0.3.1
-        version: 0.3.1
+        specifier: 0.4.0
+        version: 0.4.0
 
   packages/brand:
     dependencies:
@@ -918,47 +918,47 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@parsec-web/binding-darwin-arm64@0.3.1':
-    resolution: {integrity: sha512-TTnzzGEjO+jJlD8ZPCmUR1GkXC4U48igiZ2OmLD8w1Per0EphyAzeZUvv+GmYrq9spy5KhnCXGFNJrI3rL/pMA==}
+  '@parsec-web/binding-darwin-arm64@0.4.0':
+    resolution: {integrity: sha512-TBJY/DG5bw71dgz9Gb06QmDYM3AViLj0xIrPIGzlT4I2rp3EpzpdFd9igdOCZfX8JauiV4OOYBL3Qkd2eprh8Q==}
     cpu: [arm64]
     os: [darwin]
 
-  '@parsec-web/binding-darwin-x64@0.3.1':
-    resolution: {integrity: sha512-m+0nmTBA+tp/zJChe8b/G7Phd2BnfHeAVDFNN3wwnbNFkdF+zyJXj4bA2nn7bcvjzzOQ/1OZ6nr8euoTevmZxA==}
+  '@parsec-web/binding-darwin-x64@0.4.0':
+    resolution: {integrity: sha512-K3Ltcx/fV2PAb6UoyT0oVyGAPWtI/97j6qulmRDfXi5HtbbGcLr0xqOay1aPoKymOfx7f2eYI3YdJU/L5Lk7Ng==}
     cpu: [x64]
     os: [darwin]
 
-  '@parsec-web/binding-linux-arm64-gnu@0.3.1':
-    resolution: {integrity: sha512-hiZgu2tH0T48+lSLSPk0ZAyenpnbpfKPIBP8rjk57mwO3bHZlhNUSuOgs5/5rQRtJBd9VmdskV9W78qis/0qVw==}
+  '@parsec-web/binding-linux-arm64-gnu@0.4.0':
+    resolution: {integrity: sha512-CS7+3pqkqCRAs18h2QROtzUjIVo6TNGbMj7iknMqsKIC6b9FELzi7Xbd3CV3hHLbtQ0AX6WSKElGEiOVscvH9Q==}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@parsec-web/binding-linux-arm64-musl@0.3.1':
-    resolution: {integrity: sha512-q/s+7G/etJfDNeQuVzOOJB441p3mZ5Y1M2aNqfNoa6EBa9zsMN39/J3ViLCw+9MgTsZkk7wH8q6dARPsAnkAdg==}
+  '@parsec-web/binding-linux-arm64-musl@0.4.0':
+    resolution: {integrity: sha512-QA7h3ingNhxqjS1tM5bQkkNtXKmA9BXr8LdmCK+fY3K/QTwtfcG7RriKEROfqMfgOx5SXUF1MjEKmh3dFJfXAg==}
     cpu: [arm64]
     os: [linux]
     libc: [musl]
 
-  '@parsec-web/binding-linux-x64-gnu@0.3.1':
-    resolution: {integrity: sha512-mZsQIHdFSIniLKDR9Z8rXfxOYJFdb+yDO+kMFi14V/vYUycUdlwzgdoqqQ7dh30FRaqq+UWEF7iI9v/0t0SJlw==}
+  '@parsec-web/binding-linux-x64-gnu@0.4.0':
+    resolution: {integrity: sha512-2e0sZn1eDIdd6Mh/kb9myle087ucKWNAcgIrjJtsnJ1rbt/kAAxrcSM16RbvdQhOJIZSAsyhUf9NYzHlQsah4A==}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@parsec-web/binding-linux-x64-musl@0.3.1':
-    resolution: {integrity: sha512-1k5R3deFMwvCBSLhNnoEx/f864Olo/dr8g2V7hMaucXFMZdjfNioTJSuYHXKXVsPOhY2kyCRWyKqb07fYzuNug==}
+  '@parsec-web/binding-linux-x64-musl@0.4.0':
+    resolution: {integrity: sha512-BTlRnsmRRy2bd9Y+/dgzaYTQYnc6Q6GtZU/7xt4mSty0f+1aHtF5MKkKIilHp5nIt2O3O1SeogDSJwKfHsMO1Q==}
     cpu: [x64]
     os: [linux]
     libc: [musl]
 
-  '@parsec-web/binding-win32-arm64-msvc@0.3.1':
-    resolution: {integrity: sha512-pTT1qsTWh2ZLvfXmkr4Gul7LQW2N0Y6x5r3QvUfniOpZj9lQjoHuDftDiCUc/2Mk4aiXt+cGqrpEDyfbty0BFw==}
+  '@parsec-web/binding-win32-arm64-msvc@0.4.0':
+    resolution: {integrity: sha512-nNoUwYD0q3HDt7XCz6NOzspRZI/ueGaX6ctiqTNVW7P9yRG6n3+58zSm7zD4o4vXtyVzdz1aud9qv7F6TTi+Iw==}
     cpu: [arm64]
     os: [win32]
 
-  '@parsec-web/binding-win32-x64-msvc@0.3.1':
-    resolution: {integrity: sha512-YE8B4kRGvHwNIFvU+j6J6A9grLk2nii652ni0OWY6rndyu+SYtYGsS1NPecWDEA3wWJ6Upq9gsnXRsHV1gSbuA==}
+  '@parsec-web/binding-win32-x64-msvc@0.4.0':
+    resolution: {integrity: sha512-BGIRcMoePrMo4QQwafAHEIbSdeeIq1CMS00ej7Z99jAyXAcv1A7d5Sl5iZsnDIK0QUw2xEOJZdZZiZsUu6GVZw==}
     cpu: [x64]
     os: [win32]
 
@@ -2305,8 +2305,8 @@ packages:
   parse-entities@4.0.2:
     resolution: {integrity: sha512-GG2AQYWoLgL877gQIKeRPGO1xF9+eG1ujIb5soS5gPvLQ1y2o8FL90w2QWNdf9I361Mpp7726c+lj3U0qK1uGw==}
 
-  parsec-web@0.3.1:
-    resolution: {integrity: sha512-itI/4iSRY9UJwZ7DL9qq1fu5ZMnFYG2n1biEkyA66KzSK+A/nEvX+Q/J8HRZU+ZfFrczpASg984SoK2+F0JzWw==}
+  parsec-web@0.4.0:
+    resolution: {integrity: sha512-n4v/YJ+U7UbNRRszvH3QjNCQfBZet1PU1QzAPfHFkSqHn5/yHhjwLKcl5b8UFwfBX0tGUR4jo3OQUq/cMBpt8w==}
 
   path-browserify@1.0.1:
     resolution: {integrity: sha512-b7uo2UCUOYZcnF/3ID0lulOJi/bafxa1xPe7ZPsammBSpjSWQkjNxlt635YGS2MiR9GjvuXCtz2emr3jbsz98g==}
@@ -3743,28 +3743,28 @@ snapshots:
   '@pagefind/windows-x64@1.5.2':
     optional: true
 
-  '@parsec-web/binding-darwin-arm64@0.3.1':
+  '@parsec-web/binding-darwin-arm64@0.4.0':
     optional: true
 
-  '@parsec-web/binding-darwin-x64@0.3.1':
+  '@parsec-web/binding-darwin-x64@0.4.0':
     optional: true
 
-  '@parsec-web/binding-linux-arm64-gnu@0.3.1':
+  '@parsec-web/binding-linux-arm64-gnu@0.4.0':
     optional: true
 
-  '@parsec-web/binding-linux-arm64-musl@0.3.1':
+  '@parsec-web/binding-linux-arm64-musl@0.4.0':
     optional: true
 
-  '@parsec-web/binding-linux-x64-gnu@0.3.1':
+  '@parsec-web/binding-linux-x64-gnu@0.4.0':
     optional: true
 
-  '@parsec-web/binding-linux-x64-musl@0.3.1':
+  '@parsec-web/binding-linux-x64-musl@0.4.0':
     optional: true
 
-  '@parsec-web/binding-win32-arm64-msvc@0.3.1':
+  '@parsec-web/binding-win32-arm64-msvc@0.4.0':
     optional: true
 
-  '@parsec-web/binding-win32-x64-msvc@0.3.1':
+  '@parsec-web/binding-win32-x64-msvc@0.4.0':
     optional: true
 
   '@paulirish/trace_engine@0.0.65':
@@ -5273,16 +5273,16 @@ snapshots:
       is-decimal: 2.0.1
       is-hexadecimal: 2.0.1
 
-  parsec-web@0.3.1:
+  parsec-web@0.4.0:
     optionalDependencies:
-      '@parsec-web/binding-darwin-arm64': 0.3.1
-      '@parsec-web/binding-darwin-x64': 0.3.1
-      '@parsec-web/binding-linux-arm64-gnu': 0.3.1
-      '@parsec-web/binding-linux-arm64-musl': 0.3.1
-      '@parsec-web/binding-linux-x64-gnu': 0.3.1
-      '@parsec-web/binding-linux-x64-musl': 0.3.1
-      '@parsec-web/binding-win32-arm64-msvc': 0.3.1
-      '@parsec-web/binding-win32-x64-msvc': 0.3.1
+      '@parsec-web/binding-darwin-arm64': 0.4.0
+      '@parsec-web/binding-darwin-x64': 0.4.0
+      '@parsec-web/binding-linux-arm64-gnu': 0.4.0
+      '@parsec-web/binding-linux-arm64-musl': 0.4.0
+      '@parsec-web/binding-linux-x64-gnu': 0.4.0
+      '@parsec-web/binding-linux-x64-musl': 0.4.0
+      '@parsec-web/binding-win32-arm64-msvc': 0.4.0
+      '@parsec-web/binding-win32-x64-msvc': 0.4.0
 
   path-browserify@1.0.1: {}
 

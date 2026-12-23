@@ -5,7 +5,7 @@ description: "html5ever and Parsec build the same tree from the same page; the d
 
 html5ever and Parsec both follow the HTML Standard, so on the same page they build the same tree. What changes when you move is how you hold that tree. scraper and kuchikiki hand you element references that borrow from, or count references into, a tree of nodes. Parsec hands you a `Document` and numbers for its nodes, and you do everything through the document.
 
-Every example on this page compiles and runs as written: the "before" half against scraper 0.29.0, kuchikiki 0.8.2, html5ever 0.40.1 and markup5ever_rcdom 0.40.1, the "after" half against `parsec-web` 0.3.1.
+Every example on this page compiles and runs as written: the "before" half against scraper 0.29.0, kuchikiki 0.8.2, html5ever 0.40.1 and markup5ever_rcdom 0.40.1, the "after" half against `parsec-web` 0.4.0.
 
 ## Should you move?
 

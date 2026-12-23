@@ -5,7 +5,7 @@ description: "Beautiful Soup searches with find_all and walks with attribute nam
 
 Beautiful Soup and Parsec both hand you a tree to search and change, but they ask you to search it differently. Beautiful Soup's habit is `find_all()` with keyword filters and `soup.div.a` shorthand; Parsec's is CSS selectors and XPath. Most of moving is turning one into the other, and this page does that for the things scrapers do most.
 
-Every example runs as written: the Beautiful Soup half against `beautifulsoup4` 4.15.0, the Parsec half against `parsec-web` 0.3.1, on CPython 3.14.
+Every example runs as written: the Beautiful Soup half against `beautifulsoup4` 4.15.0, the Parsec half against `parsec-web` 0.4.0, on CPython 3.14.
 
 ## Should you move?
 
