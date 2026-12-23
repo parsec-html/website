@@ -26,7 +26,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSy
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 
-const VERSION = process.env.PARSEC_VERSION ?? '0.3.1';
+const VERSION = process.env.PARSEC_VERSION ?? '0.4.0';
 const DOCS = new URL('../apps/docs/src/content/docs/', import.meta.url).pathname;
 const WORK = join(tmpdir(), 'parsec-examples');
 const only = process.argv.slice(2);

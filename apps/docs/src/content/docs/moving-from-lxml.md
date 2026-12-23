@@ -5,7 +5,7 @@ description: "Parsec's XPath answers the way lxml's does, so your queries move a
 
 If you scrape HTML with `lxml.html` and XPath, your queries can come with you unchanged: Parsec's `xpath()` gives back what lxml's gives back, a list of elements and strings, a `float`, a `bool` or a `str`. What changes is the tree the queries run on, which is the one the HTML Standard builds, and the calls you make on an element once you have it.
 
-Every example runs as written: the lxml half against lxml 6.2.1 (libxml2 2.14.6) with cssselect 1.6.0, the Parsec half against `parsec-web` 0.3.1, on CPython 3.14.
+Every example runs as written: the lxml half against lxml 6.2.1 (libxml2 2.14.6) with cssselect 1.6.0, the Parsec half against `parsec-web` 0.4.0, on CPython 3.14.
 
 ## Should you move?
 

@@ -16,14 +16,14 @@ These pages describe `main`. The reference pages list every public item, taken f
 If you're new, [getting started](/getting-started/) takes you from an empty project to a parsed, queried page in a few minutes, in whichever language you use. [Install](/install/) has every package and what each one needs.
 
 :::note
-Parsec 0.3.1 is out, on crates.io, PyPI and npm as `parsec-web`, with the C library on the [GitHub release](https://github.com/parsec-html/parsec/releases/tag/v0.3.1). Up to 0.2 the packages were `parsec-html`; what you import stays the same. Until 1.0, a minor release can change the API and a patch release won't.
+Parsec 0.4.0 is out, on crates.io, PyPI and npm as `parsec-web`, with the C library on the [GitHub release](https://github.com/parsec-html/parsec/releases/tag/v0.4.0). Up to 0.2 the packages were `parsec-html`; what you import stays the same. Until 1.0, a minor release can change the API and a patch release won't.
 :::
 
 For the Rust API itself, every type and function is on [docs.rs](https://docs.rs/parsec-web). The source, the issues and the release notes are on [GitHub](https://github.com/parsec-html/parsec).
 
 ## What works today, and what's next
 
-Everything marked ✅ is in 0.3.1, and `cargo test` checks it. The rest has an issue and a milestone, and [Roadmap](/roadmap/) has the order.
+Everything marked ✅ is in 0.4.0, and `cargo test` checks it. The rest has an issue and a milestone, and [Roadmap](/roadmap/) has the order.
 
 | | Area | Where it stands |
 |---|---|---|

@@ -5,7 +5,7 @@ description: "Parsec's Python package copies selectolax's API, so most code move
 
 Parsec's Python package copies selectolax's API on purpose, so most scrapers move by changing one import. This page is for the rest of the move: what isn't there yet, the handful of calls that behave differently, and how to prove on your own pages that nothing changed.
 
-Every example runs as written, the selectolax half against selectolax 1.0.2 and the Parsec half against `parsec-web` 0.3.1, on CPython 3.14.
+Every example runs as written, the selectolax half against selectolax 1.0.2 and the Parsec half against `parsec-web` 0.4.0, on CPython 3.14.
 
 ## Should you move?
 
@@ -58,7 +58,7 @@ Still on `from selectolax.parser import HTMLParser`? That's the old Modest backe
 
 Everything else on `LexborHTMLParser` and `LexborNode` that Parsec has works under the same name. These are the differences:
 
-| selectolax 1.0.2 | parsec_html 0.3.1 |
+| selectolax 1.0.2 | parsec_html 0.4.0 |
 |---|---|
 | `LexborHTMLParser`, `LexborNode`, `LexborAttributes` | `HTMLParser`, `Node`, `Attributes` |
 | `SelectolaxError` for a bad selector | `SelectorError`, a `ValueError` |

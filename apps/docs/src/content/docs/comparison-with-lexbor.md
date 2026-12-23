@@ -21,7 +21,7 @@ Lexbor is a mature C library: released since 2018, with HTML, DOM, CSS, selector
 
 | | Lexbor | Parsec today | Parsec planned | Parsec |
 |---|---|---|---|---|
-| Released, packaged | Yes: 3.0.0, in vcpkg, Homebrew, Debian and others | Yes: 0.3.1 on crates.io, PyPI and npm as `parsec-web`, and C packages on each GitHub release ([#32](https://github.com/parsec-html/parsec/issues/32)) | | ✅ |
+| Released, packaged | Yes: 3.0.0, in vcpkg, Homebrew, Debian and others | Yes: 0.4.0 on crates.io, PyPI and npm as `parsec-web`, and C packages on each GitHub release ([#32](https://github.com/parsec-html/parsec/issues/32)) | | ✅ |
 | HTML parsing, fragments | Yes | Yes | | ✅ |
 | Bytes in, encoding sniffed | Yes | Yes, `parse_bytes`, with the late-`<meta>` reparse | | ✅ |
 | Bytes streamed, encoding sniffed as they arrive | No: `lxb_engine_parse` takes the whole page | Yes, `ByteParser`, the same result as `parse_bytes` for any split ([Encoding](/encoding/#byteparser-bytes-as-they-arrive)) | | ✅ |
