@@ -15,8 +15,11 @@ mark and Grove, its logos and its navigation. Those are edited here as
 usual.
 
 Shared today: the Geist fonts and their licence, `src/Fonts.astro`,
-`src/fonts.css`, `src/code-theme.d.mts`, `src/base.css` and `src/tokens.css` (type,
-radii, widths and motion; Parsec's colours are in its own
-`src/theme.css`, which `tokens.css` imports). The header, footer, menu
-script and theme switch join the list as the two sites' copies are
-brought together.
+`src/fonts.css`, `src/code-theme.d.mts`, `src/base.css`,
+`src/tokens.css` (type, radii, widths and motion; Parsec's colours are
+in its own `src/theme.css`, which `tokens.css` imports), and the header:
+`src/Header.astro`, `src/MenuScript.astro` and `src/ThemeScript.astro`.
+The header reads Parsec's own name and links from `src/site.ts` and
+`src/nav.ts`, and its logo from `src/Logo.astro`, which stay Parsec's.
+The footer joins the list once the two sites' copies are brought
+together.
