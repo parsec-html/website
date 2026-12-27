@@ -36,8 +36,8 @@ const { toc } = Astro.locals.starlightRoute;
     z-index: var(--sl-z-index-toc);
     top: calc(var(--sl-nav-height) - 1px);
     inset-inline: 0;
-    border-top: 1px solid var(--pc-border);
-    background-color: var(--pc-bg);
+    border-top: 1px solid var(--nw-border);
+    background-color: var(--nw-bg);
   }
 
   @media (min-width: 50rem) {
@@ -52,10 +52,10 @@ const { toc } = Astro.locals.starlightRoute;
     gap: 0.5rem;
     align-items: center;
     height: var(--sl-mobile-toc-height);
-    border-bottom: 1px solid var(--pc-border);
+    border-bottom: 1px solid var(--nw-border);
     padding: 0.5rem 1rem;
     font-size: 0.8rem;
-    color: var(--pc-muted);
+    color: var(--nw-muted);
     outline-offset: var(--sl-outline-offset-inside);
     cursor: pointer;
   }
@@ -70,8 +70,8 @@ const { toc } = Astro.locals.starlightRoute;
     gap: 0.75rem;
     align-items: center;
     justify-content: space-between;
-    border: 1px solid var(--pc-border-strong);
-    border-radius: var(--pc-radius-pill);
+    border: 1px solid var(--nw-border-strong);
+    border-radius: var(--nw-radius-pill);
     padding-block: 0.45rem;
     padding-inline: 0.75rem 0.5rem;
     line-height: 1;
@@ -79,8 +79,8 @@ const { toc } = Astro.locals.starlightRoute;
   }
 
   details[open] .toggle {
-    color: var(--pc-text-strong);
-    border-color: var(--pc-accent);
+    color: var(--nw-text-strong);
+    border-color: var(--nw-accent);
   }
 
   details[open] .caret {
@@ -91,14 +91,14 @@ const { toc } = Astro.locals.starlightRoute;
     white-space: nowrap;
     text-overflow: ellipsis;
     overflow: hidden;
-    color: var(--pc-text-strong);
+    color: var(--nw-text-strong);
   }
 
   .dropdown {
     max-height: calc(85vh - var(--sl-nav-height) - var(--sl-mobile-toc-height));
     overflow-y: auto;
-    background-color: var(--pc-bg);
-    border-bottom: 1px solid var(--pc-border);
+    background-color: var(--nw-bg);
+    border-bottom: 1px solid var(--nw-border);
     box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
     overscroll-behavior: contain;
   }

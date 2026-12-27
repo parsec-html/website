@@ -32,7 +32,7 @@ const { class: className } = Astro.props;
   .prose h2,
   .prose h3 {
     margin: 2em 0 0.6em;
-    color: var(--pc-text-strong);
+    color: var(--nw-text-strong);
     font-weight: 600;
     letter-spacing: -0.02em;
     line-height: 1.2;
@@ -47,8 +47,8 @@ const { class: className } = Astro.props;
   }
 
   .prose a {
-    color: var(--pc-text-strong);
-    text-decoration-color: var(--pc-accent-line);
+    color: var(--nw-text-strong);
+    text-decoration-color: var(--nw-accent-line);
     overflow-wrap: anywhere;
   }
 
@@ -58,23 +58,23 @@ const { class: className } = Astro.props;
   }
 
   .prose a:hover {
-    text-decoration-color: var(--pc-accent);
+    text-decoration-color: var(--nw-accent);
   }
 
   .prose code {
     font-size: 0.9em;
     padding: 0.1em 0.4em;
-    border-radius: var(--pc-radius-sm);
-    background: var(--pc-raised);
-    border: 1px solid var(--pc-border);
+    border-radius: var(--nw-radius-sm);
+    background: var(--nw-raised);
+    border: 1px solid var(--nw-border);
   }
 
   .prose pre {
     margin: 0 0 1.4em;
     padding: 18px 20px;
-    border: 1px solid var(--pc-border);
-    border-radius: var(--pc-radius-lg);
-    background: var(--pc-surface) !important;
+    border: 1px solid var(--nw-border);
+    border-radius: var(--nw-radius-lg);
+    background: var(--nw-surface) !important;
     font-size: 0.86rem;
     line-height: 1.65;
     overflow-x: auto;
@@ -94,14 +94,14 @@ const { class: className } = Astro.props;
   .prose blockquote {
     margin: 0 0 1.2em;
     padding-left: 1.2em;
-    border-left: 2px solid var(--pc-accent-line);
-    color: var(--pc-muted);
+    border-left: 2px solid var(--nw-accent-line);
+    color: var(--nw-muted);
   }
 
   .prose hr {
     margin: 2.5em 0;
     border: 0;
-    border-top: 1px solid var(--pc-border);
+    border-top: 1px solid var(--nw-border);
   }
 
   .prose table {
@@ -116,7 +116,7 @@ const { class: className } = Astro.props;
     padding: 10px 12px;
     text-align: left;
     overflow-wrap: anywhere;
-    border-bottom: 1px solid var(--pc-border);
+    border-bottom: 1px solid var(--nw-border);
   }
 
   .prose :is(th, td) code {
@@ -124,7 +124,7 @@ const { class: className } = Astro.props;
   }
 
   .prose th {
-    color: var(--pc-muted);
+    color: var(--nw-muted);
     font-weight: 500;
   }
 

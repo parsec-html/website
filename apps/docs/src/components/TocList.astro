@@ -39,12 +39,12 @@ const { toc, depth = 0, isMobile = false } = Astro.props;
     display: block;
     padding: 0.3rem 0;
     padding-inline-start: calc(1rem * var(--depth, 0));
-    color: var(--pc-muted);
+    color: var(--nw-muted);
     font-size: 0.9rem;
     line-height: 1.4;
     text-decoration: none;
     overflow-wrap: anywhere;
-    transition: color var(--pc-fast) var(--pc-ease);
+    transition: color var(--nw-fast) var(--nw-ease);
   }
 
   .depth-1 a {
@@ -56,22 +56,22 @@ const { toc, depth = 0, isMobile = false } = Astro.props;
   }
 
   .toc-list a:hover {
-    color: var(--pc-text-strong);
+    color: var(--nw-text-strong);
   }
 
   .toc-list a[aria-current='true'] {
-    color: var(--pc-text-strong);
+    color: var(--nw-text-strong);
     font-weight: 500;
   }
 
   .is-mobile a {
     padding: 0.6rem 1rem;
     padding-inline-start: calc(1rem + 1rem * var(--depth, 0));
-    border-top: 1px solid var(--pc-border);
+    border-top: 1px solid var(--nw-border);
     font-size: 0.95rem;
   }
 
   .is-mobile a[aria-current='true'] {
-    color: var(--pc-accent);
+    color: var(--nw-accent);
   }
 </style>

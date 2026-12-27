@@ -97,23 +97,23 @@ function isCurrent(href: string): boolean {
     position: sticky;
     top: 0;
     z-index: 50;
-    background: color-mix(in srgb, var(--pc-bg) 82%, transparent);
+    background: color-mix(in srgb, var(--nw-bg) 82%, transparent);
     backdrop-filter: blur(14px) saturate(140%);
     -webkit-backdrop-filter: blur(14px) saturate(140%);
-    border-bottom: 1px solid var(--pc-border);
+    border-bottom: 1px solid var(--nw-border);
   }
 
   .pc-header-inner {
     display: flex;
     align-items: center;
     gap: 24px;
-    height: var(--pc-header-height);
+    height: var(--nw-header-height);
   }
 
   .pc-header-logo {
     display: inline-flex;
     text-decoration: none;
-    border-radius: var(--pc-radius-sm);
+    border-radius: var(--nw-radius-sm);
   }
 
   .pc-nav {
@@ -135,21 +135,21 @@ function isCurrent(href: string): boolean {
     align-items: center;
     height: 36px;
     padding: 0 12px;
-    border-radius: var(--pc-radius-pill);
-    color: var(--pc-muted);
+    border-radius: var(--nw-radius-pill);
+    color: var(--nw-muted);
     font-size: 0.95rem;
     font-weight: 500;
     text-decoration: none;
-    transition: color var(--pc-fast) var(--pc-ease), background-color var(--pc-fast) var(--pc-ease);
+    transition: color var(--nw-fast) var(--nw-ease), background-color var(--nw-fast) var(--nw-ease);
   }
 
   .pc-nav a:hover {
-    color: var(--pc-text-strong);
+    color: var(--nw-text-strong);
     background: rgba(255, 255, 255, 0.05);
   }
 
   .pc-nav a[aria-current='page'] {
-    color: var(--pc-text-strong);
+    color: var(--nw-text-strong);
   }
 
   .pc-header-actions {
@@ -165,16 +165,16 @@ function isCurrent(href: string): boolean {
     gap: 8px;
     height: 36px;
     padding: 0 12px;
-    border-radius: var(--pc-radius-pill);
-    color: var(--pc-muted);
+    border-radius: var(--nw-radius-pill);
+    color: var(--nw-muted);
     font-size: 0.9rem;
     font-weight: 500;
     text-decoration: none;
-    transition: color var(--pc-fast) var(--pc-ease), background-color var(--pc-fast) var(--pc-ease);
+    transition: color var(--nw-fast) var(--nw-ease), background-color var(--nw-fast) var(--nw-ease);
   }
 
   .pc-header-github:hover {
-    color: var(--pc-text-strong);
+    color: var(--nw-text-strong);
     background: rgba(255, 255, 255, 0.05);
   }
 
@@ -191,7 +191,7 @@ function isCurrent(href: string): boolean {
     margin-right: -10px;
     border: 0;
     background: transparent;
-    border-radius: var(--pc-radius);
+    border-radius: var(--nw-radius);
     cursor: pointer;
   }
 
@@ -201,9 +201,9 @@ function isCurrent(href: string): boolean {
     display: block;
     width: 20px;
     height: 2px;
-    background: var(--pc-text);
+    background: var(--nw-text);
     border-radius: 2px;
-    transition: transform var(--pc-fast) var(--pc-ease), opacity var(--pc-fast) var(--pc-ease);
+    transition: transform var(--nw-fast) var(--nw-ease), opacity var(--nw-fast) var(--nw-ease);
   }
 
   .pc-menu-icon {
@@ -238,8 +238,8 @@ function isCurrent(href: string): boolean {
   }
 
   .pc-menu {
-    border-top: 1px solid var(--pc-border);
-    background: var(--pc-bg);
+    border-top: 1px solid var(--nw-border);
+    background: var(--nw-bg);
   }
 
   .pc-menu nav {
@@ -255,15 +255,15 @@ function isCurrent(href: string): boolean {
   .pc-menu a:not(.pc-button) {
     display: block;
     padding: 12px 4px;
-    color: var(--pc-text);
+    color: var(--nw-text);
     font-size: 1.1rem;
     font-weight: 500;
     text-decoration: none;
-    border-bottom: 1px solid var(--pc-border);
+    border-bottom: 1px solid var(--nw-border);
   }
 
   .pc-menu a[aria-current='page'] {
-    color: var(--pc-accent);
+    color: var(--nw-accent);
   }
 
   .pc-menu .pc-button {
