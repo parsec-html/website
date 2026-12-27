@@ -10,6 +10,7 @@ dist/
 apps/docs/src/content/docs/reference/diagnostics.md
 apps/docs/src/content/docs/reference/python.md
 apps/docs/src/content/docs/reference/c.md
+apps/docs/src/content/docs/reference/node.md
 
 # Review material, kept local
 plans/screenshots/

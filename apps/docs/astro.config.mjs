@@ -57,7 +57,7 @@ export default defineConfig({
         },
         {
           label: 'Reference',
-          items: ['reference/python', 'reference/c', 'reference/diagnostics', 'limits', 'glossary', { label: 'Rust API on docs.rs', link: 'https://docs.rs/parsec-web', attrs: { rel: 'noopener' } }],
+          items: ['reference/python', 'reference/node', 'reference/c', 'reference/diagnostics', 'limits', 'glossary', { label: 'Rust API on docs.rs', link: 'https://docs.rs/parsec-web', attrs: { rel: 'noopener' } }],
         },
         {
           label: 'Explanation',
