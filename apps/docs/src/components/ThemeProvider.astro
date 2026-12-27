@@ -1,9 +1,16 @@
 ---
-// The docs follow the visitor's system theme, as parsec.tools does: the
-// brand's tokens switch with prefers-color-scheme, and this tells
-// Starlight which one is showing.
+// Replaces Starlight's theme script. Starlight's styles and the brand's
+// both read data-theme, so it's set before paint: the visitor's pick from
+// the header's switch if they made one, else the system setting.
 ---
 
 <script is:inline>
-  document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  (() => {
+    let theme;
+    try {
+      theme = localStorage.getItem('nw-theme');
+    } catch {}
+    if (theme !== 'light' && theme !== 'dark') theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    document.documentElement.dataset.theme = theme;
+  })();
 </script>
