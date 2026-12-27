@@ -24,7 +24,7 @@ export default defineConfig({
       editLink: { baseUrl: 'https://github.com/parsec-html/website/edit/main/apps/docs/' },
       // Pages are Markdown in src/content/docs; a new page adds its slug here.
       sidebar: [
-        { label: 'Get started', items: [{ label: 'Overview', link: '/' }, 'getting-started', 'install', 'faq'] },
+        { label: 'Get started', items: [{ label: 'Overview', link: '/' }, 'getting-started', 'install', 'faq', 'troubleshooting'] },
         {
           label: 'Tutorials',
           items: ['tutorials/parse-and-query', 'tutorials/edit-and-serialize', 'tutorials/stream-a-large-document', 'tutorials/page-state'],
@@ -32,6 +32,7 @@ export default defineConfig({
         {
           label: 'Guides',
           items: [
+            'recipes',
             { label: 'By language', items: ['rust', 'python', 'wasm', 'node', 'c'] },
             {
               label: 'HTML',
