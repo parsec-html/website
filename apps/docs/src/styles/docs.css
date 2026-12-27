@@ -134,7 +134,7 @@ body {
 .sidebar-content a[aria-current='page'],
 .sidebar-content a[aria-current='page']:hover {
   background: var(--nw-accent-soft);
-  color: var(--nw-accent);
+  color: var(--nw-accent-text);
   font-weight: 500;
 }
 
