@@ -6,6 +6,7 @@
   "fonts/GeistMono-Regular.ttf": "42d8ad2e610238e64e8abfcde3037c63f7850a73928742b7ab7229d897bcb155",
   "fonts/LICENSE.txt": "930853ee1daa68554d9e35c8a9175affb74f699fad9a5da6ee5ebe76379d9137",
   "src/Fonts.astro": "7744feeaac6ec519c1bf4334fe3534fe9b51a97507698ffaa9cf6d04f85a7711",
+  "src/Footer.astro": "3ed59759e0fec7d3f337d31b4cc992c01d97e55b7d5198dc2c250b4791eb5e90",
   "src/Header.astro": "eda2433c82f69bfad803b4379952cd6515799509a66b486bde0e7e29230d5e51",
   "src/MenuScript.astro": "2d3a32d5d9bb64273f0a69e9beb7c24624cbea755b19ed529f17fa4b07f2c6d0",
   "src/ThemeScript.astro": "b86695d5c8aaf0a33647b4d789575cb4153efcb93fd9a711935c29209ff98cd5",
