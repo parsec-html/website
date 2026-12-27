@@ -5,7 +5,7 @@
 // wins is worked out here from those figures, so a new run can't leave a
 // sentence behind that the numbers no longer back.
 
-import { buildHeaders } from '../lib/data';
+import { buildHeaders, get as fetchRetrying } from '../lib/data';
 
 export const benchmarksSource = 'https://docs.parsec.tools/benchmarks/';
 export const realWorldSource = 'https://docs.parsec.tools/real-world-benchmarks/';
@@ -26,7 +26,7 @@ type Run = {
 };
 
 async function get<T>(url: string): Promise<T> {
-  const response = await fetch(url, { headers: buildHeaders(url, 'application/json') });
+  const response = await fetchRetrying(url, buildHeaders(url, 'application/json'));
   if (!response.ok) throw new Error(`${url}: ${response.status} ${response.statusText}`);
   return (await response.json()) as T;
 }
