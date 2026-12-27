@@ -17,7 +17,7 @@ const md = (line: string) => line.replace(/&/g, '&amp;').replace(/</g, '&lt;').r
     {
       technologies.map((t) => (
         <li class="tech">
-          <h2 class="pc-h3">
+          <h2 class="nw-h3">
             <a href={`/${t.slug}/`}>{t.name}</a>
           </h2>
           <p set:html={md(t.lead)} />

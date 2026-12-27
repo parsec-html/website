@@ -8,10 +8,10 @@ const { title, lead } = Astro.props;
 ---
 
 <header class="page-header">
-  <div class="pc-grid-bg"></div>
-  <div class="pc-container">
-    <h1 class="pc-h1">{title}</h1>
-    {lead && <p class="pc-lead">{lead}</p>}
+  <div class="nw-grid-bg"></div>
+  <div class="nw-container">
+    <h1 class="nw-h1">{title}</h1>
+    {lead && <p class="nw-lead">{lead}</p>}
     <slot />
   </div>
 </header>
@@ -22,11 +22,11 @@ const { title, lead } = Astro.props;
     padding-block: clamp(56px, 9vw, 112px) clamp(40px, 6vw, 72px);
   }
 
-  .page-header .pc-h1 {
+  .page-header .nw-h1 {
     font-size: clamp(2.3rem, 1.8rem + 2.8vw, 3.8rem);
   }
 
-  .page-header .pc-lead {
+  .page-header .nw-lead {
     max-width: 60ch;
     margin-top: 20px;
   }

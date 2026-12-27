@@ -144,7 +144,7 @@ for (const app of apps) {
       const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
       await context.addInitScript((choice) => {
         try {
-          localStorage.setItem('pc-consent', choice);
+          localStorage.setItem('nw-consent', choice);
         } catch {}
         window.__violations = [];
         document.addEventListener('securitypolicyviolation', (event) => {
@@ -190,7 +190,7 @@ for (const app of apps) {
         }
         // Exercise the menus and search so late-added styles are covered.
         await page.evaluate(() => {
-          document.querySelector('.pc-menu-button')?.click();
+          document.querySelector('.nw-menu-button')?.click();
           document.querySelector('[data-consent-open]')?.click();
         });
         await page.waitForTimeout(400);

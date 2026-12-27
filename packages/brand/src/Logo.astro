@@ -17,7 +17,7 @@ const width = full ? word.fullWidth : 32;
 ---
 
 <svg
-  class:list={['pc-logo', className]}
+  class:list={['nw-logo', className]}
   xmlns="http://www.w3.org/2000/svg"
   viewBox={`0 0 ${width} 32`}
   width={+((width * size) / 32).toFixed(2)}
@@ -26,62 +26,62 @@ const width = full ? word.fullWidth : 32;
   focusable="false"
 >
   <g stroke="var(--nw-accent)" stroke-width={strokeWidth} stroke-linecap="round" stroke-linejoin="round" fill="none">
-    <path class="pc-bracket-l" d={strokes[0]}></path>
-    <path class="pc-bracket-r" d={strokes[1]}></path>
-    <path class="pc-edges" pathLength="1" d={strokes[2]}></path>
+    <path class="nw-bracket-l" d={strokes[0]}></path>
+    <path class="nw-bracket-r" d={strokes[1]}></path>
+    <path class="nw-edges" pathLength="1" d={strokes[2]}></path>
   </g>
   <g fill="var(--nw-accent)">
-    {nodes.map(([cx, cy, r]) => <circle class="pc-node" cx={cx} cy={cy} r={r}></circle>)}
+    {nodes.map(([cx, cy, r]) => <circle class="nw-node" cx={cx} cy={cy} r={r}></circle>)}
   </g>
-  {full && <path class="pc-word" fill="currentColor" transform={`translate(${word.x} ${word.y})`} d={word.d}></path>}
+  {full && <path class="nw-word" fill="currentColor" transform={`translate(${word.x} ${word.y})`} d={word.d}></path>}
 </svg>
 
 <style>
-  .pc-logo {
+  .nw-logo {
     display: block;
     flex: none;
     color: var(--nw-text-strong);
     overflow: visible;
   }
   @media (prefers-reduced-motion: no-preference) {
-    .pc-bracket-l {
-      animation: pc-open-l 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    .nw-bracket-l {
+      animation: nw-open-l 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
     }
-    .pc-bracket-r {
-      animation: pc-open-r 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    .nw-bracket-r {
+      animation: nw-open-r 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
     }
-    .pc-edges {
+    .nw-edges {
       stroke-dasharray: 1;
-      animation: pc-draw 0.3s 0.3s ease-out both;
+      animation: nw-draw 0.3s 0.3s ease-out both;
     }
-    .pc-node {
+    .nw-node {
       transform-box: fill-box;
       transform-origin: center;
-      animation: pc-pop 0.3s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+      animation: nw-pop 0.3s cubic-bezier(0.3, 1.6, 0.5, 1) both;
     }
-    .pc-node:nth-child(1) {
+    .nw-node:nth-child(1) {
       animation-delay: 0.2s;
     }
-    .pc-node:nth-child(2) {
+    .nw-node:nth-child(2) {
       animation-delay: 0.5s;
     }
-    .pc-node:nth-child(3) {
+    .nw-node:nth-child(3) {
       animation-delay: 0.56s;
     }
   }
-  @keyframes pc-open-l {
+  @keyframes nw-open-l {
     from {
       transform: translateX(4px);
       opacity: 0;
     }
   }
-  @keyframes pc-open-r {
+  @keyframes nw-open-r {
     from {
       transform: translateX(-4px);
       opacity: 0;
     }
   }
-  @keyframes pc-draw {
+  @keyframes nw-draw {
     from {
       stroke-dashoffset: 1;
     }
@@ -89,7 +89,7 @@ const width = full ? word.fullWidth : 32;
       stroke-dashoffset: 0;
     }
   }
-  @keyframes pc-pop {
+  @keyframes nw-pop {
     from {
       transform: scale(0);
       opacity: 0;

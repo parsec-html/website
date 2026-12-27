@@ -4,14 +4,14 @@
 ---
 
 <script>
-  const button = document.querySelector<HTMLButtonElement>('.pc-menu-button');
-  const menu = document.getElementById('pc-menu');
+  const button = document.querySelector<HTMLButtonElement>('.nw-menu-button');
+  const menu = document.getElementById('nw-menu');
   if (button && menu) {
     const set = (open: boolean) => {
       button.setAttribute('aria-expanded', String(open));
       button.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
       menu.hidden = !open;
-      document.documentElement.classList.toggle('pc-menu-open', open);
+      document.documentElement.classList.toggle('nw-menu-open', open);
     };
     button.addEventListener('click', () => set(menu.hidden));
     document.addEventListener('keydown', (event) => {

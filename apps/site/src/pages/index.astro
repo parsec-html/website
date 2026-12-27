@@ -97,16 +97,16 @@ const installs = [
 
 <Layout title={page.title} description={page.description} image="/og/home.png" jsonLd={[softwareSourceCode(versions.crates)]}>
   <section class="hero">
-    <div class="pc-container hero-grid">
+    <div class="nw-container hero-grid">
       <div class="hero-copy">
-        <h1 class="pc-h1 hero-title">The parsing foundation for the web.</h1>
-        <p class="pc-lead">
+        <h1 class="nw-h1 hero-title">The parsing foundation for the web.</h1>
+        <p class="nw-lead">
           Parsec reads HTML, CSS, JavaScript, XML, URLs and text encodings the way the standards say a browser should, and hands you the tree.
           It's written in Rust, split into crates you take one at a time, and it runs from Python, JavaScript and C as well.
         </p>
         <div class="hero-actions">
-          <a class="pc-button pc-button-primary" href={getStartedUrl}>Get started</a>
-          <a class="pc-button" href="#evidence">See the numbers</a>
+          <a class="nw-button nw-button-primary" href={getStartedUrl}>Get started</a>
+          <a class="nw-button" href="#evidence">See the numbers</a>
         </div>
         <p class="hero-version">Version {versions.crates}, Apache-2.0.</p>
       </div>
@@ -145,9 +145,9 @@ const installs = [
     </div>
   </section>
 
-  <section class="pc-section" id="technologies" aria-labelledby="technologies-title">
-    <div class="pc-container">
-      <h2 class="pc-h2" id="technologies-title">Six parsers, each in its own crate</h2>
+  <section class="nw-section" id="technologies" aria-labelledby="technologies-title">
+    <div class="nw-container">
+      <h2 class="nw-h2" id="technologies-title">Six parsers, each in its own crate</h2>
       <p class="section-lead">
         Want CSS but not HTML? Take <code>parsec-web-css</code> with its default features off and you won't compile an HTML tokenizer. Every
         number below is from{" "}
@@ -188,12 +188,12 @@ const installs = [
     </div>
   </section>
 
-  <section class="pc-section evidence" id="evidence" aria-labelledby="evidence-title">
-    <div class="pc-container">
-      <h2 class="pc-h2" id="evidence-title">Fast is a result. The numbers are how you check it.</h2>
+  <section class="nw-section evidence" id="evidence" aria-labelledby="evidence-title">
+    <div class="nw-container">
+      <h2 class="nw-h2" id="evidence-title">Fast is a result. The numbers are how you check it.</h2>
       <div class="evidence-grid">
         <div>
-          <h3 class="pc-h3">Standards</h3>
+          <h3 class="nw-h3">Standards</h3>
           <p>
             {fmt(totalPassed)} tests pass across {suiteCount} conformance suites, from html5lib and test262 to the web-platform-tests. {cleanCount} of
             those suites pass every test they run. The {withFailures.length} that don't are in the baseline too, so a release can't
@@ -210,7 +210,7 @@ const installs = [
           </ul>
         </div>
         <div>
-          <h3 class="pc-h3">Speed</h3>
+          <h3 class="nw-h3">Speed</h3>
           <dl class="figures">
             <div>
               <dt>Parsing {htmlParse.pages} real pages, {htmlParse.megabytes} MB</dt>
@@ -241,10 +241,10 @@ const installs = [
     </div>
   </section>
 
-  <section class="pc-section" id="architecture" aria-labelledby="architecture-title">
-    <div class="pc-container arch">
+  <section class="nw-section" id="architecture" aria-labelledby="architecture-title">
+    <div class="nw-container arch">
       <div>
-        <h2 class="pc-h2" id="architecture-title">Separate trees, shared plumbing</h2>
+        <h2 class="nw-h2" id="architecture-title">Separate trees, shared plumbing</h2>
         <p class="section-lead">
           HTML and XML look alike and parse nothing alike, so they don't share a tree builder. Each language keeps its own grammar, its own
           tree and its own error handling. What they share is small: spans, line indexes, diagnostics and limits, in a crate that depends on
@@ -278,9 +278,9 @@ const installs = [
     </div>
   </section>
 
-  <section class="pc-section realweb" id="netweir" aria-labelledby="netweir-title">
-    <div class="pc-container narrow">
-      <h2 class="pc-h2" id="netweir-title">Tested against the web, not only the specs</h2>
+  <section class="nw-section realweb" id="netweir" aria-labelledby="netweir-title">
+    <div class="nw-container narrow">
+      <h2 class="nw-h2" id="netweir-title">Tested against the web, not only the specs</h2>
       <p>
         Spec suites tell you a parser is right by the standard. They can't tell you it survives the pages people actually crawl. That's what{" "}
         <a href="https://github.com/netweir/netweir">Netweir</a> is for. It's the crawling and extraction framework the HTML parser was first
@@ -294,10 +294,10 @@ const installs = [
     </div>
   </section>
 
-  <section class="pc-section" id="install" aria-labelledby="install-title">
-    <div class="pc-container install-grid">
+  <section class="nw-section" id="install" aria-labelledby="install-title">
+    <div class="nw-container install-grid">
       <div>
-        <h2 class="pc-h2" id="install-title">Add it in one line</h2>
+        <h2 class="nw-h2" id="install-title">Add it in one line</h2>
         <ul class="installs">
           {
             installs.map((i) => (
@@ -332,17 +332,17 @@ const installs = [
     </div>
   </section>
 
-  <section class="pc-section closing" aria-labelledby="closing-title">
-    <div class="pc-container narrow">
-      <h2 class="pc-h2" id="closing-title">Build on it, or help build it</h2>
+  <section class="nw-section closing" aria-labelledby="closing-title">
+    <div class="nw-container narrow">
+      <h2 class="nw-h2" id="closing-title">Build on it, or help build it</h2>
       <p>
         Found a page Parsec gets wrong? That's the most useful thing you can send me, along with a benchmark run on your own machine or a fix
         for a test that doesn't pass yet.
       </p>
       <div class="hero-actions">
-        <a class="pc-button pc-button-primary" href={getStartedUrl}>Get started</a>
-        <a class="pc-button" href={`${repo}/blob/main/CONTRIBUTING.md`}>How to contribute</a>
-        <a class="pc-button" href={`${docsUrl}/`}>Read the docs</a>
+        <a class="nw-button nw-button-primary" href={getStartedUrl}>Get started</a>
+        <a class="nw-button" href={`${repo}/blob/main/CONTRIBUTING.md`}>How to contribute</a>
+        <a class="nw-button" href={`${docsUrl}/`}>Read the docs</a>
       </div>
     </div>
   </section>

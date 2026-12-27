@@ -38,7 +38,7 @@ const article = {
   modifiedTime={post.data.updated}
   jsonLd={[article, breadcrumbs([['Blog', '/blog/'], [post.data.title, path]])]}
 >
-  <article class="pc-container article">
+  <article class="nw-container article">
     <header class="article-head">
       <p class="article-meta">
         <a href="/blog/">Blog</a>
@@ -47,8 +47,8 @@ const article = {
         <span aria-hidden="true">/</span>
         <span>{post.data.author}</span>
       </p>
-      <h1 class="pc-h1">{post.data.title}</h1>
-      <p class="pc-lead">{post.data.description}</p>
+      <h1 class="nw-h1">{post.data.title}</h1>
+      <p class="nw-lead">{post.data.description}</p>
     </header>
     <Prose>
       <Content />
@@ -66,11 +66,11 @@ const article = {
     margin-bottom: clamp(40px, 6vw, 64px);
   }
 
-  .article-head .pc-h1 {
+  .article-head .nw-h1 {
     font-size: clamp(2.2rem, 1.6rem + 2.6vw, 3.6rem);
   }
 
-  .article-head .pc-lead {
+  .article-head .nw-lead {
     margin-top: 20px;
     font-size: 1.15rem;
   }

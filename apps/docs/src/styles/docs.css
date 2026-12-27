@@ -53,12 +53,12 @@ body {
   border-bottom: 0;
 }
 
-.header .pc-header {
+.header .nw-header {
   position: static;
   height: 100%;
 }
 
-.header .pc-header-inner {
+.header .nw-header-inner {
   height: var(--nw-header-height);
 }
 
@@ -91,12 +91,12 @@ body {
   border-right: 1px solid var(--nw-border);
 }
 
-[data-has-sidebar] .pc-header-actions {
+[data-has-sidebar] .nw-header-actions {
   margin-right: 3.25rem;
 }
 
 @media (min-width: 50rem) {
-  [data-has-sidebar] .pc-header-actions {
+  [data-has-sidebar] .nw-header-actions {
     margin-right: 0;
   }
 }

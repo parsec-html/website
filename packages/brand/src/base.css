@@ -1,4 +1,5 @@
-/* Shared base styles for parsec.tools and docs.parsec.tools. */
+/* Base styles for netweir.com and parsec.tools, and their docs: one
+   copy, shared. Each site's colours come from its theme.css. */
 *,
 *::before,
 *::after {
@@ -68,7 +69,7 @@ button {
   color: inherit;
 }
 
-.pc-skip {
+.nw-skip {
   position: absolute;
   top: 8px;
   left: 8px;
@@ -82,11 +83,11 @@ button {
   transition: transform var(--nw-fast) var(--nw-ease);
 }
 
-.pc-skip:focus-visible {
+.nw-skip:focus-visible {
   transform: none;
 }
 
-.pc-visually-hidden {
+.nw-visually-hidden {
   position: absolute !important;
   width: 1px;
   height: 1px;
@@ -98,7 +99,7 @@ button {
   border: 0;
 }
 
-.pc-container {
+.nw-container {
   width: 100%;
   max-width: var(--nw-container);
   margin-inline: auto;
@@ -106,7 +107,7 @@ button {
 }
 
 /* Buttons: one cyan button per view, everything else quiet. */
-.pc-button {
+.nw-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -131,55 +132,55 @@ button {
     transform var(--nw-fast) var(--nw-ease);
 }
 
-.pc-button:hover {
-  border-color: rgba(255, 255, 255, 0.3);
-  background: rgba(255, 255, 255, 0.04);
+.nw-button:hover {
+  border-color: var(--nw-border-hover);
+  background: var(--nw-overlay);
 }
 
-.pc-button:active {
+.nw-button:active {
   transform: translateY(1px);
 }
 
-.pc-button-primary {
+.nw-button-primary {
   background: var(--nw-accent);
   border-color: var(--nw-accent);
   color: var(--nw-on-accent);
   font-weight: 600;
-  box-shadow: 0 0 0 0 rgba(242, 179, 61, 0);
+  box-shadow: 0 0 0 0 transparent;
 }
 
-.pc-button-primary:hover {
+.nw-button-primary:hover {
   background: var(--nw-accent-hover);
   border-color: var(--nw-accent-hover);
   box-shadow: var(--nw-glow);
 }
 
-.pc-button-primary:active {
+.nw-button-primary:active {
   background: var(--nw-accent-press);
   border-color: var(--nw-accent-press);
 }
 
-.pc-button-small {
+.nw-button-small {
   min-height: 36px;
   padding: 0 14px;
   font-size: 0.875rem;
 }
 
 /* Section rhythm */
-.pc-section {
+.nw-section {
   padding-block: clamp(72px, 10vw, 128px);
 }
 
-.pc-eyebrow {
+.nw-eyebrow {
   margin: 0 0 12px;
   color: var(--nw-accent-text);
   font-size: 0.9rem;
   font-weight: 500;
 }
 
-.pc-h1,
-.pc-h2,
-.pc-h3 {
+.nw-h1,
+.nw-h2,
+.nw-h3 {
   margin: 0;
   color: var(--nw-text-strong);
   font-weight: 600;
@@ -187,23 +188,23 @@ button {
   text-wrap: balance;
 }
 
-.pc-h1 {
+.nw-h1 {
   font-size: clamp(2.5rem, 2rem + 3.6vw, 4.6rem);
   line-height: 1.02;
 }
 
-.pc-h2 {
+.nw-h2 {
   font-size: clamp(1.9rem, 1.4rem + 2.2vw, 3rem);
   line-height: 1.08;
 }
 
-.pc-h3 {
+.nw-h3 {
   font-size: clamp(1.2rem, 1.05rem + 0.6vw, 1.5rem);
   line-height: 1.25;
   letter-spacing: -0.02em;
 }
 
-.pc-lead {
+.nw-lead {
   margin: 0;
   color: var(--nw-muted);
   font-size: clamp(1.1rem, 1rem + 0.5vw, 1.35rem);
@@ -211,21 +212,24 @@ button {
   text-wrap: pretty;
 }
 
-.pc-prose {
+.nw-prose {
   max-width: 68ch;
   text-wrap: pretty;
 }
 
-.pc-prose p {
+.nw-prose p {
   margin: 0 0 1.1em;
 }
 
-.pc-prose p:last-child {
+.nw-prose p:last-child {
   margin-bottom: 0;
 }
 
-.pc-prose code {
+.nw-prose code {
   font-size: 0.92em;
+  /* A long call like netweir.browser(engine="firefox") breaks rather
+     than pushing a phone's page sideways. */
+  overflow-wrap: anywhere;
   padding: 0.1em 0.4em;
   border-radius: var(--nw-radius-sm);
   background: var(--nw-raised);
@@ -233,14 +237,14 @@ button {
 }
 
 /* Fine grid lines, used behind sections */
-.pc-grid-bg {
+.nw-grid-bg {
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    linear-gradient(to right, var(--nw-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--nw-grid-line) 1px, transparent 1px);
   background-size: 64px 64px;
   mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 20%, transparent 100%);
   -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 20%, transparent 100%);
@@ -249,13 +253,13 @@ button {
 /* Scroll reveals: content is visible by default; the class only animates
    it in when JavaScript and motion are both available. */
 @media (prefers-reduced-motion: no-preference) {
-  html.pc-js .pc-reveal {
+  html.nw-js .nw-reveal {
     opacity: 0;
     transform: translateY(18px);
     transition: opacity 600ms var(--nw-ease), transform 600ms var(--nw-ease);
   }
 
-  html.pc-js .pc-reveal.is-visible {
+  html.nw-js .nw-reveal.is-visible {
     opacity: 1;
     transform: none;
   }
