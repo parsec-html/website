@@ -26,6 +26,12 @@
   --nw-accent-line: rgba(242, 179, 61, 0.38);
   --nw-glow: 0 0 0 1px rgba(242, 179, 61, 0.3);
   --nw-glow-strong: 0 0 0 1px rgba(242, 179, 61, 0.45);
+
+  /* Overlays drawn over the page: hover fills, grid lines. */
+  --nw-overlay: rgba(255, 255, 255, 0.04);
+  --nw-overlay-strong: rgba(255, 255, 255, 0.06);
+  --nw-grid-line: rgba(255, 255, 255, 0.035);
+  --nw-border-hover: rgba(255, 255, 255, 0.3);
 }
 
 @media (prefers-color-scheme: light) {
@@ -47,5 +53,10 @@
     --nw-accent-text: #8a5a00;
     --nw-accent-soft: rgba(242, 179, 61, 0.18);
     --nw-accent-line: rgba(138, 90, 0, 0.35);
+    /* Light overlays darken, in Parsec's ink, where white ones vanished. */
+    --nw-overlay: rgba(23, 25, 28, 0.04);
+    --nw-overlay-strong: rgba(23, 25, 28, 0.06);
+    --nw-grid-line: rgba(23, 25, 28, 0.05);
+    --nw-border-hover: rgba(23, 25, 28, 0.3);
   }
 }

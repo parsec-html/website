@@ -24,7 +24,7 @@ const crumbs = breadcrumbs([...trail, [heading, page.path]]);
 
 <Layout title={page.title} description={page.description} image={`/og/${key}.png`} jsonLd={[crumbs, ...jsonLd]}>
   <PageHeader title={heading} lead={lead}><slot name="header" /></PageHeader>
-  <div class="pc-container inner">
+  <div class="nw-container inner">
     <slot />
   </div>
 </Layout>

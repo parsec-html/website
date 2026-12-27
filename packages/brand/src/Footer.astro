@@ -47,17 +47,17 @@ const columns = [
 ];
 ---
 
-<footer class="pc-footer">
-  <div class="pc-container">
-    <div class="pc-footer-grid">
-      <div class="pc-footer-brand">
-        <a href={`${siteUrl}/`} aria-label="Parsec home" class="pc-footer-logo"><Logo size={26} /></a>
+<footer class="nw-footer">
+  <div class="nw-container">
+    <div class="nw-footer-grid">
+      <div class="nw-footer-brand">
+        <a href={`${siteUrl}/`} aria-label="Parsec home" class="nw-footer-logo"><Logo size={26} /></a>
         <p>The parsing foundation for the web: HTML, CSS, JavaScript, XML, URLs and encodings, in Rust.</p>
-        <p class="pc-footer-install"><code>cargo add parsec-web</code></p>
+        <p class="nw-footer-install"><code>cargo add parsec-web</code></p>
       </div>
       {
         columns.map((column) => (
-          <div class="pc-footer-col">
+          <div class="nw-footer-col">
             <h2>{column.heading}</h2>
             <ul>
               {column.links.map((link) => (
@@ -70,14 +70,14 @@ const columns = [
         ))
       }
     </div>
-    <div class="pc-footer-bottom">
+    <div class="nw-footer-bottom">
       <p>© {new Date().getFullYear()} James Conway. Parsec is open source under the Apache-2.0 licence.</p>
     </div>
   </div>
 </footer>
 
 <style>
-  .pc-footer {
+  .nw-footer {
     container-type: inline-size;
     margin-top: auto;
     border-top: 1px solid var(--nw-border);
@@ -86,30 +86,30 @@ const columns = [
     font-size: 0.92rem;
   }
 
-  .pc-footer-grid {
+  .nw-footer-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 40px 24px;
     padding-block: 56px 40px;
   }
 
-  .pc-footer-brand {
+  .nw-footer-brand {
     grid-column: 1 / -1;
     max-width: 36ch;
   }
 
-  .pc-footer-logo {
+  .nw-footer-logo {
     display: inline-flex;
     text-decoration: none;
     border-radius: var(--nw-radius-sm);
   }
 
-  .pc-footer-brand p {
+  .nw-footer-brand p {
     margin: 16px 0 0;
     line-height: 1.55;
   }
 
-  .pc-footer-install code {
+  .nw-footer-install code {
     display: inline-block;
     padding: 6px 10px;
     border: 1px solid var(--nw-border);
@@ -119,7 +119,7 @@ const columns = [
     font-size: 0.85rem;
   }
 
-  .pc-footer-col h2 {
+  .nw-footer-col h2 {
     margin: 0 0 14px;
     color: var(--nw-text-strong);
     font-size: 0.92rem;
@@ -127,29 +127,29 @@ const columns = [
     letter-spacing: -0.01em;
   }
 
-  .pc-footer-col ul,
-  .pc-footer-bottom ul {
+  .nw-footer-col ul,
+  .nw-footer-bottom ul {
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .pc-footer-col li + li {
+  .nw-footer-col li + li {
     margin-top: 10px;
   }
 
-  .pc-footer a,
-  .pc-footer-link {
+  .nw-footer a,
+  .nw-footer-link {
     color: var(--nw-muted);
     text-decoration: none;
   }
 
-  .pc-footer a:hover,
-  .pc-footer-link:hover {
+  .nw-footer a:hover,
+  .nw-footer-link:hover {
     color: var(--nw-text-strong);
   }
 
-  .pc-footer-link {
+  .nw-footer-link {
     padding: 0;
     border: 0;
     background: none;
@@ -157,7 +157,7 @@ const columns = [
     cursor: pointer;
   }
 
-  .pc-footer-bottom {
+  .nw-footer-bottom {
     display: flex;
     flex-wrap: wrap;
     gap: 12px 24px;
@@ -166,27 +166,27 @@ const columns = [
     border-top: 1px solid var(--nw-border);
   }
 
-  .pc-footer-bottom p {
+  .nw-footer-bottom p {
     margin: 0;
   }
 
-  .pc-footer-bottom ul {
+  .nw-footer-bottom ul {
     display: flex;
     gap: 20px;
   }
 
   @container (min-width: 640px) {
-    .pc-footer-grid {
+    .nw-footer-grid {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 
   @container (min-width: 960px) {
-    .pc-footer-grid {
+    .nw-footer-grid {
       grid-template-columns: 1.4fr repeat(5, minmax(0, 1fr));
     }
 
-    .pc-footer-brand {
+    .nw-footer-brand {
       grid-column: auto;
     }
   }

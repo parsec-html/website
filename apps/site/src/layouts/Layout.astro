@@ -51,12 +51,12 @@ const cloudflareToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN;
     />
     <Fonts />
     <script is:inline>
-      document.documentElement.classList.add('pc-js');
+      document.documentElement.classList.add('nw-js');
     </script>
     <Analytics cloudflareToken={cloudflareToken} />
   </head>
   <body>
-    <a class="pc-skip" href="#main">Skip to content</a>
+    <a class="nw-skip" href="#main">Skip to content</a>
     <Header url={pageUrl} />
     <main id="main" tabindex="-1">
       <slot />
@@ -77,9 +77,9 @@ const cloudflareToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN;
           },
           { rootMargin: '0px 0px -8% 0px', threshold: 0.1 },
         );
-        document.querySelectorAll('.pc-reveal').forEach((el) => observer.observe(el));
+        document.querySelectorAll('.nw-reveal').forEach((el) => observer.observe(el));
       } else {
-        document.querySelectorAll('.pc-reveal').forEach((el) => el.classList.add('is-visible'));
+        document.querySelectorAll('.nw-reveal').forEach((el) => el.classList.add('is-visible'));
       }
     </script>
   </body>

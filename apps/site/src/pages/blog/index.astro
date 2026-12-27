@@ -14,14 +14,14 @@ const format = (date: Date) => date.toLocaleDateString('en-GB', { day: 'numeric'
     <p class="feed"><a href="/blog/rss.xml">RSS feed</a></p>
   </PageHeader>
 
-  <div class="pc-container">
+  <div class="nw-container">
     <ol class="posts">
       {
         posts.map((post) => (
           <li class="post">
             <a href={`/blog/${post.id}/`} class="post-link">
               <time datetime={post.data.date.toISOString()}>{format(post.data.date)}</time>
-              <h2 class="pc-h3">{post.data.title}</h2>
+              <h2 class="nw-h3">{post.data.title}</h2>
               <p>{post.data.description}</p>
             </a>
           </li>

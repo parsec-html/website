@@ -63,9 +63,9 @@ for (const width of widths) {
         window.scrollTo(0, 0);
         // Full-page captures include everything, so show every reveal and
         // keep the sticky header at the top of the page.
-        document.querySelectorAll('.pc-reveal').forEach((el) => el.classList.add('is-visible'));
+        document.querySelectorAll('.nw-reveal').forEach((el) => el.classList.add('is-visible'));
         const style = document.createElement('style');
-        style.textContent = 'body > .pc-header { position: absolute !important; left: 0; right: 0; }';
+        style.textContent = 'body > .nw-header { position: absolute !important; left: 0; right: 0; }';
         document.head.appendChild(style);
       });
       await page.waitForTimeout(1100);

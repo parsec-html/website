@@ -25,13 +25,13 @@ function isCurrent(href: string): boolean {
 }
 ---
 
-<header class="pc-header">
-  <div class="pc-container pc-header-inner">
-    <a class="pc-header-logo" href={`${siteUrl}/`} aria-label="Parsec home">
+<header class="nw-header">
+  <div class="nw-container nw-header-inner">
+    <a class="nw-header-logo" href={`${siteUrl}/`} aria-label="Parsec home">
       <Logo size={28} />
     </a>
 
-    <nav class="pc-nav" aria-label="Main">
+    <nav class="nw-nav" aria-label="Main">
       <ul>
         {
           items.map((item) => (
@@ -45,9 +45,9 @@ function isCurrent(href: string): boolean {
       </ul>
     </nav>
 
-    <div class="pc-header-actions">
+    <div class="nw-header-actions">
       <slot name="actions" />
-      <a class="pc-header-github" href={repoUrl} rel="noopener">
+      <a class="nw-header-github" href={repoUrl} rel="noopener">
         <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" focusable="false">
           <path
             fill="currentColor"
@@ -56,11 +56,11 @@ function isCurrent(href: string): boolean {
         </svg>
         <span>GitHub</span>
       </a>
-      <a class="pc-button pc-button-primary pc-button-small pc-header-install" href={getStartedUrl}>Get started</a>
+      <a class="nw-button nw-button-primary nw-button-small nw-header-install" href={getStartedUrl}>Get started</a>
       {
         mobileMenu && (
-          <button class="pc-menu-button" type="button" aria-expanded="false" aria-controls="pc-menu" aria-label="Open menu">
-            <span class="pc-menu-icon" aria-hidden="true" />
+          <button class="nw-menu-button" type="button" aria-expanded="false" aria-controls="nw-menu" aria-label="Open menu">
+            <span class="nw-menu-icon" aria-hidden="true" />
           </button>
         )
       }
@@ -68,8 +68,8 @@ function isCurrent(href: string): boolean {
   </div>
 
   {mobileMenu && (
-  <div class="pc-menu" id="pc-menu" hidden>
-    <nav class="pc-container" aria-label="Main, mobile">
+  <div class="nw-menu" id="nw-menu" hidden>
+    <nav class="nw-container" aria-label="Main, mobile">
       <ul>
         {
           items.map((item) => (
@@ -84,7 +84,7 @@ function isCurrent(href: string): boolean {
           <a href={repoUrl} rel="noopener">GitHub</a>
         </li>
       </ul>
-      <a class="pc-button pc-button-primary" href={getStartedUrl}>Get started</a>
+      <a class="nw-button nw-button-primary" href={getStartedUrl}>Get started</a>
     </nav>
   </div>
   )}
@@ -93,7 +93,7 @@ function isCurrent(href: string): boolean {
 
 
 <style>
-  .pc-header {
+  .nw-header {
     position: sticky;
     top: 0;
     z-index: 50;
@@ -103,26 +103,26 @@ function isCurrent(href: string): boolean {
     border-bottom: 1px solid var(--nw-border);
   }
 
-  .pc-header-inner {
+  .nw-header-inner {
     display: flex;
     align-items: center;
     gap: 24px;
     height: var(--nw-header-height);
   }
 
-  .pc-header-logo {
+  .nw-header-logo {
     display: inline-flex;
     text-decoration: none;
     border-radius: var(--nw-radius-sm);
   }
 
-  .pc-nav {
+  .nw-nav {
     display: none;
     flex: 1;
   }
 
-  .pc-nav ul,
-  .pc-menu ul {
+  .nw-nav ul,
+  .nw-menu ul {
     display: flex;
     gap: 4px;
     margin: 0;
@@ -130,7 +130,7 @@ function isCurrent(href: string): boolean {
     list-style: none;
   }
 
-  .pc-nav a {
+  .nw-nav a {
     display: inline-flex;
     align-items: center;
     height: 36px;
@@ -143,23 +143,23 @@ function isCurrent(href: string): boolean {
     transition: color var(--nw-fast) var(--nw-ease), background-color var(--nw-fast) var(--nw-ease);
   }
 
-  .pc-nav a:hover {
+  .nw-nav a:hover {
     color: var(--nw-text-strong);
     background: rgba(255, 255, 255, 0.05);
   }
 
-  .pc-nav a[aria-current='page'] {
+  .nw-nav a[aria-current='page'] {
     color: var(--nw-text-strong);
   }
 
-  .pc-header-actions {
+  .nw-header-actions {
     display: flex;
     align-items: center;
     gap: 8px;
     margin-left: auto;
   }
 
-  .pc-header-github {
+  .nw-header-github {
     display: none;
     align-items: center;
     gap: 8px;
@@ -173,16 +173,16 @@ function isCurrent(href: string): boolean {
     transition: color var(--nw-fast) var(--nw-ease), background-color var(--nw-fast) var(--nw-ease);
   }
 
-  .pc-header-github:hover {
+  .nw-header-github:hover {
     color: var(--nw-text-strong);
     background: rgba(255, 255, 255, 0.05);
   }
 
-  .pc-header-install {
+  .nw-header-install {
     display: none;
   }
 
-  .pc-menu-button {
+  .nw-menu-button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -195,9 +195,9 @@ function isCurrent(href: string): boolean {
     cursor: pointer;
   }
 
-  .pc-menu-icon,
-  .pc-menu-icon::before,
-  .pc-menu-icon::after {
+  .nw-menu-icon,
+  .nw-menu-icon::before,
+  .nw-menu-icon::after {
     display: block;
     width: 20px;
     height: 2px;
@@ -206,53 +206,53 @@ function isCurrent(href: string): boolean {
     transition: transform var(--nw-fast) var(--nw-ease), opacity var(--nw-fast) var(--nw-ease);
   }
 
-  .pc-menu-icon {
+  .nw-menu-icon {
     position: relative;
   }
 
-  .pc-menu-icon::before,
-  .pc-menu-icon::after {
+  .nw-menu-icon::before,
+  .nw-menu-icon::after {
     content: '';
     position: absolute;
     left: 0;
   }
 
-  .pc-menu-icon::before {
+  .nw-menu-icon::before {
     top: -6px;
   }
 
-  .pc-menu-icon::after {
+  .nw-menu-icon::after {
     top: 6px;
   }
 
-  .pc-menu-button[aria-expanded='true'] .pc-menu-icon {
+  .nw-menu-button[aria-expanded='true'] .nw-menu-icon {
     background: transparent;
   }
 
-  .pc-menu-button[aria-expanded='true'] .pc-menu-icon::before {
+  .nw-menu-button[aria-expanded='true'] .nw-menu-icon::before {
     transform: translateY(6px) rotate(45deg);
   }
 
-  .pc-menu-button[aria-expanded='true'] .pc-menu-icon::after {
+  .nw-menu-button[aria-expanded='true'] .nw-menu-icon::after {
     transform: translateY(-6px) rotate(-45deg);
   }
 
-  .pc-menu {
+  .nw-menu {
     border-top: 1px solid var(--nw-border);
     background: var(--nw-bg);
   }
 
-  .pc-menu nav {
+  .nw-menu nav {
     padding-block: 16px 24px;
   }
 
-  .pc-menu ul {
+  .nw-menu ul {
     flex-direction: column;
     gap: 0;
     margin-bottom: 16px;
   }
 
-  .pc-menu a:not(.pc-button) {
+  .nw-menu a:not(.nw-button) {
     display: block;
     padding: 12px 4px;
     color: var(--nw-text);
@@ -262,23 +262,23 @@ function isCurrent(href: string): boolean {
     border-bottom: 1px solid var(--nw-border);
   }
 
-  .pc-menu a[aria-current='page'] {
+  .nw-menu a[aria-current='page'] {
     color: var(--nw-accent);
   }
 
-  .pc-menu .pc-button {
+  .nw-menu .nw-button {
     width: 100%;
   }
 
   @media (min-width: 900px) {
-    .pc-nav,
-    .pc-header-github,
-    .pc-header-install {
+    .nw-nav,
+    .nw-header-github,
+    .nw-header-install {
       display: inline-flex;
     }
 
-    .pc-menu-button,
-    .pc-menu {
+    .nw-menu-button,
+    .nw-menu {
       display: none;
     }
   }
