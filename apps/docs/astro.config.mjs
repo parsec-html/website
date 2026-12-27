@@ -25,7 +25,10 @@ export default defineConfig({
       // Pages are Markdown in src/content/docs; a new page adds its slug here.
       sidebar: [
         { label: 'Get started', items: [{ label: 'Overview', link: '/' }, 'getting-started', 'install', 'faq'] },
-        { label: 'Tutorials', items: ['tutorials/parse-and-query', 'tutorials/edit-and-serialize'] },
+        {
+          label: 'Tutorials',
+          items: ['tutorials/parse-and-query', 'tutorials/edit-and-serialize', 'tutorials/stream-a-large-document', 'tutorials/page-state'],
+        },
         {
           label: 'Guides',
           items: [
