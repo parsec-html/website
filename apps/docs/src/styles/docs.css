@@ -1,8 +1,8 @@
 /* Starlight, dressed in Parsec's tokens. The brand's tokens.css and
    base.css load before this file. */
 :root {
-  --sl-font: var(--pc-font);
-  --sl-font-mono: var(--pc-mono);
+  --sl-font: var(--nw-font);
+  --sl-font-mono: var(--nw-mono);
 
   --sl-color-white: #ffffff;
   --sl-color-gray-1: #ebe8e1;
@@ -17,21 +17,21 @@
   --sl-color-accent: #f2b33d;
   --sl-color-accent-high: #f3d79a;
 
-  --sl-color-text: var(--pc-text);
-  --sl-color-text-accent: var(--pc-accent-text);
-  --sl-color-text-invert: var(--pc-accent-ink);
-  --sl-color-bg: var(--pc-bg);
-  --sl-color-bg-nav: var(--pc-bg);
-  --sl-color-bg-sidebar: var(--pc-bg);
-  --sl-color-bg-inline-code: var(--pc-raised);
-  --sl-color-bg-accent: var(--pc-accent);
-  --sl-color-hairline-light: var(--pc-border);
-  --sl-color-hairline: var(--pc-border);
-  --sl-color-hairline-shade: var(--pc-bg);
+  --sl-color-text: var(--nw-text);
+  --sl-color-text-accent: var(--nw-accent-text);
+  --sl-color-text-invert: var(--nw-on-accent);
+  --sl-color-bg: var(--nw-bg);
+  --sl-color-bg-nav: var(--nw-bg);
+  --sl-color-bg-sidebar: var(--nw-bg);
+  --sl-color-bg-inline-code: var(--nw-raised);
+  --sl-color-bg-accent: var(--nw-accent);
+  --sl-color-hairline-light: var(--nw-border);
+  --sl-color-hairline: var(--nw-border);
+  --sl-color-hairline-shade: var(--nw-bg);
   --sl-color-backdrop-overlay: rgba(21, 23, 26, 0.7);
 
-  --sl-nav-height: var(--pc-header-height);
-  --sl-nav-pad-x: var(--pc-gutter);
+  --sl-nav-height: var(--nw-header-height);
+  --sl-nav-pad-x: var(--nw-gutter);
   --sl-content-width: 46rem;
   --sl-sidebar-width: 17rem;
   --sl-line-height: 1.65;
@@ -43,7 +43,7 @@
 
 /* Starlight sets a transition on the body for theme changes; one theme means none. */
 body {
-  background: var(--pc-bg);
+  background: var(--nw-bg);
 }
 
 /* Header: Starlight's fixed bar hosts the shared header. */
@@ -59,20 +59,20 @@ body {
 }
 
 .header .pc-header-inner {
-  height: var(--pc-header-height);
+  height: var(--nw-header-height);
 }
 
 /* Starlight's mobile sidebar toggle sits at the end of the fixed bar,
    drawn like the site's own menu button. */
 .sl-menu-button {
   top: calc((var(--sl-nav-height) - 2.5rem) / 2);
-  inset-inline-end: var(--pc-gutter);
+  inset-inline-end: var(--nw-gutter);
   width: 2.5rem;
   height: 2.5rem;
   background: transparent;
-  color: var(--pc-text);
+  color: var(--nw-text);
   border: 0;
-  border-radius: var(--pc-radius);
+  border-radius: var(--nw-radius);
   box-shadow: none;
   font-size: 1.25rem;
 }
@@ -83,12 +83,12 @@ body {
 
 .sl-menu-button:focus-visible {
   outline: none;
-  box-shadow: var(--pc-focus);
+  box-shadow: var(--nw-focus);
 }
 
 #starlight__sidebar {
-  background: var(--pc-bg);
-  border-right: 1px solid var(--pc-border);
+  background: var(--nw-bg);
+  border-right: 1px solid var(--nw-border);
 }
 
 [data-has-sidebar] .pc-header-actions {
@@ -109,8 +109,8 @@ body {
 
 /* Sidebar */
 .sidebar-pane {
-  border-right: 1px solid var(--pc-border);
-  background: var(--pc-bg);
+  border-right: 1px solid var(--nw-border);
+  background: var(--nw-bg);
 }
 
 .sidebar-content {
@@ -122,25 +122,25 @@ body {
 }
 
 .sidebar-content a {
-  border-radius: var(--pc-radius-sm);
+  border-radius: var(--nw-radius-sm);
   font-size: 0.95rem;
-  color: var(--pc-muted);
+  color: var(--nw-muted);
 }
 
 .sidebar-content a:hover {
-  color: var(--pc-text-strong);
+  color: var(--nw-text-strong);
 }
 
 .sidebar-content a[aria-current='page'],
 .sidebar-content a[aria-current='page']:hover {
-  background: var(--pc-accent-soft);
-  color: var(--pc-accent);
+  background: var(--nw-accent-soft);
+  color: var(--nw-accent);
   font-weight: 500;
 }
 
 /* Content */
 .main-pane {
-  background: var(--pc-bg);
+  background: var(--nw-bg);
 }
 
 .sl-markdown-content {
@@ -153,7 +153,7 @@ body {
 }
 
 .content-panel {
-  padding-inline: var(--pc-gutter);
+  padding-inline: var(--nw-gutter);
 }
 
 @media (min-width: 72rem) {
@@ -167,7 +167,7 @@ body {
 .sl-markdown-content h3,
 .sl-markdown-content h4,
 h1#_top {
-  color: var(--pc-text-strong);
+  color: var(--nw-text-strong);
   font-weight: 600;
   letter-spacing: -0.025em;
 }
@@ -181,20 +181,20 @@ h1#_top {
 }
 
 .sl-markdown-content a:not(:where(.not-content *)) {
-  color: var(--pc-text-strong);
+  color: var(--nw-text-strong);
   text-decoration: underline;
-  text-decoration-color: var(--pc-accent-line);
+  text-decoration-color: var(--nw-accent-line);
   text-underline-offset: 0.2em;
 }
 
 .sl-markdown-content a:not(:where(.not-content *)):hover {
-  color: var(--pc-accent);
-  text-decoration-color: var(--pc-accent);
+  color: var(--nw-accent);
+  text-decoration-color: var(--nw-accent);
 }
 
 .sl-markdown-content code:not(:where(.not-content *)) {
-  border: 1px solid var(--pc-border);
-  border-radius: var(--pc-radius-sm);
+  border: 1px solid var(--nw-border);
+  border-radius: var(--nw-radius-sm);
   padding: 0.1em 0.4em;
   font-size: 0.9em;
 }
@@ -210,13 +210,13 @@ h1#_top {
 
 .sl-markdown-content :is(th, td):not(:where(.not-content *)) {
   border: 0;
-  border-bottom: 1px solid var(--pc-border);
+  border-bottom: 1px solid var(--nw-border);
   padding: 10px 12px;
   vertical-align: top;
 }
 
 .sl-markdown-content th:not(:where(.not-content *)) {
-  color: var(--pc-muted);
+  color: var(--nw-muted);
   font-weight: 500;
 }
 
@@ -256,7 +256,7 @@ h1#_top {
 
   .sl-markdown-content table.stack tr {
     padding: 10px 0;
-    border-bottom: 1px solid var(--pc-border);
+    border-bottom: 1px solid var(--nw-border);
   }
 
   .sl-markdown-content table.stack :is(td, th) {
@@ -274,13 +274,13 @@ h1#_top {
 
   .sl-markdown-content table.stack :is(td, th)[data-label]::before {
     content: attr(data-label);
-    color: var(--pc-muted);
+    color: var(--nw-muted);
     text-align: left;
   }
 
   .sl-markdown-content table.stack :is(td, th):first-child {
     text-align: left;
-    color: var(--pc-text-strong);
+    color: var(--nw-text-strong);
     font-weight: 600;
   }
 }
@@ -290,8 +290,8 @@ h1#_top {
 }
 
 .sl-markdown-content blockquote:not(:where(.not-content *)) {
-  border-left: 2px solid var(--pc-accent-line);
-  color: var(--pc-muted);
+  border-left: 2px solid var(--nw-accent-line);
+  color: var(--nw-muted);
 }
 
 .sl-markdown-content li:not(:where(.not-content *)) + li {
@@ -300,48 +300,48 @@ h1#_top {
 
 /* Right-hand table of contents */
 .right-sidebar {
-  border-left: 1px solid var(--pc-border);
-  background: var(--pc-bg);
+  border-left: 1px solid var(--nw-border);
+  background: var(--nw-bg);
 }
 
 .right-sidebar-panel a {
-  color: var(--pc-muted);
+  color: var(--nw-muted);
   font-size: 0.9rem;
 }
 
 .right-sidebar-panel a[aria-current='true'] {
-  color: var(--pc-text-strong);
+  color: var(--nw-text-strong);
 }
 
 mobile-starlight-toc nav {
-  background: var(--pc-bg);
-  border-bottom: 1px solid var(--pc-border);
+  background: var(--nw-bg);
+  border-bottom: 1px solid var(--nw-border);
 }
 
 mobile-starlight-toc nav summary {
-  color: var(--pc-muted);
+  color: var(--nw-muted);
 }
 
 /* Pagination and edit links */
 .pagination-links a {
-  border: 1px solid var(--pc-border);
-  border-radius: var(--pc-radius-lg);
+  border: 1px solid var(--nw-border);
+  border-radius: var(--nw-radius-lg);
   box-shadow: none;
-  color: var(--pc-text);
-  transition: border-color var(--pc-fast) var(--pc-ease);
+  color: var(--nw-text);
+  transition: border-color var(--nw-fast) var(--nw-ease);
 }
 
 .pagination-links a:hover {
-  border-color: var(--pc-accent-line);
+  border-color: var(--nw-accent-line);
 }
 
 .pagination-links a .link-title {
-  color: var(--pc-text-strong);
+  color: var(--nw-text-strong);
   font-weight: 500;
 }
 
 .pagination-links a > span {
-  color: var(--pc-muted);
+  color: var(--nw-muted);
 }
 
 /* Starlight's focus ring in cyan */
@@ -354,7 +354,7 @@ mobile-starlight-toc nav summary {
 .right-sidebar a:focus-visible,
 .pagination-links a:focus-visible {
   outline: none;
-  box-shadow: var(--pc-focus);
+  box-shadow: var(--nw-focus);
 }
 
 /* Wrapped code may break a long token (a URL, a path) anywhere, and a
@@ -379,7 +379,7 @@ mobile-starlight-toc nav summary {
 
 /* The site footer spans the full width below the content and sidebars. */
 .docs-site-footer {
-  margin-inline: calc(-1 * var(--pc-gutter));
+  margin-inline: calc(-1 * var(--nw-gutter));
 }
 
 @media (min-width: 72rem) {
@@ -391,8 +391,8 @@ mobile-starlight-toc nav summary {
 /* Skip link uses Starlight's own; keep it in the brand's colours. */
 .skip-link a,
 a.skip-link {
-  background: var(--pc-accent);
-  color: var(--pc-bg);
+  background: var(--nw-accent);
+  color: var(--nw-bg);
 }
 
 /* Starlight's 404 */

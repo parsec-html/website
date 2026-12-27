@@ -1,0 +1,51 @@
+/* Parsec's colours. Dark by default; a light theme follows the visitor's
+   system setting. One accent, marigold, the colour of a highlighted token
+   in a syntax tree. tokens.css, which parsec.tools shares with
+   netweir.com, imports this; the names are the shared system's. */
+:root {
+  color-scheme: dark light;
+  --nw-bg: #15171a;
+  --nw-surface: #1d2024;
+  --nw-raised: #252930;
+  --nw-border: rgba(235, 232, 225, 0.1);
+  --nw-border-strong: rgba(235, 232, 225, 0.2);
+  --nw-text: #ebe8e1;
+  --nw-text-strong: #ffffff;
+  --nw-muted: #a19d93;
+  --nw-faint: #6b6860;
+
+  /* Marigold. Hover and press are derived, not picked. On the dark
+     background it's 9.6:1; text set on it is the background colour. */
+  --nw-accent: #f2b33d;
+  --nw-accent-hover: #f5c463;
+  --nw-accent-press: #e0a12a;
+  --nw-on-accent: #15171a;
+  /* Marigold as text: the accent itself on dark, darker on light. */
+  --nw-accent-text: #f2b33d;
+  --nw-accent-soft: rgba(242, 179, 61, 0.12);
+  --nw-accent-line: rgba(242, 179, 61, 0.38);
+  --nw-glow: 0 0 0 1px rgba(242, 179, 61, 0.3);
+  --nw-glow-strong: 0 0 0 1px rgba(242, 179, 61, 0.45);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) {
+    --nw-bg: #f5f7f9;
+    --nw-surface: #ffffff;
+    --nw-raised: #eceff3;
+    --nw-border: rgba(23, 25, 28, 0.1);
+    --nw-border-strong: rgba(23, 25, 28, 0.22);
+    --nw-text: #2a2d33;
+    --nw-text-strong: #17191c;
+    --nw-muted: #5c6068;
+    --nw-faint: #8a8e96;
+    --nw-accent: #f2b33d;
+    --nw-accent-hover: #f5c463;
+    --nw-accent-press: #e0a12a;
+    --nw-on-accent: #17191c;
+    /* Marigold text on white is too light; this is 5.3:1. */
+    --nw-accent-text: #8a5a00;
+    --nw-accent-soft: rgba(242, 179, 61, 0.18);
+    --nw-accent-line: rgba(138, 90, 0, 0.35);
+  }
+}

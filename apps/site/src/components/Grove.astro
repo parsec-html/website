@@ -209,9 +209,9 @@ const { class: className } = Astro.props;
         const n = parseInt(m[1], 16);
         return `${n >> 16}, ${(n >> 8) & 255}, ${n & 255}`;
       };
-      glow = hex(style.getPropertyValue('--pc-accent'), '242, 179, 61');
-      line = hex(style.getPropertyValue('--pc-accent-text'), glow);
-      mono = style.getPropertyValue('--pc-mono').trim() || 'monospace';
+      glow = hex(style.getPropertyValue('--nw-accent'), '242, 179, 61');
+      line = hex(style.getPropertyValue('--nw-accent-text'), glow);
+      mono = style.getPropertyValue('--nw-mono').trim() || 'monospace';
       // A soft glow, drawn once and stamped, which is far cheaper than shadowBlur.
       sprite = document.createElement('canvas');
       const size = 64 * dpr;

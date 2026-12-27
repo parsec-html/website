@@ -24,8 +24,8 @@ const { code, lang = 'rust', label, class: className } = Astro.props;
 <style>
   .code {
     margin: 0;
-    border: 1px solid var(--pc-border);
-    border-radius: var(--pc-radius-lg);
+    border: 1px solid var(--nw-border);
+    border-radius: var(--nw-radius-lg);
     /* The code theme is dark, so the panel stays dark in the light theme. */
     background: #1d2024;
     overflow: hidden;
@@ -35,7 +35,7 @@ const { code, lang = 'rust', label, class: className } = Astro.props;
     padding: 10px 18px;
     border-bottom: 1px solid rgba(235, 232, 225, 0.1);
     color: #a19d93;
-    font-family: var(--pc-mono);
+    font-family: var(--nw-mono);
     font-size: 0.78rem;
   }
 
@@ -48,10 +48,10 @@ const { code, lang = 'rust', label, class: className } = Astro.props;
     line-height: 1.65;
     tab-size: 4;
     scrollbar-width: thin;
-    scrollbar-color: var(--pc-faint) transparent;
+    scrollbar-color: var(--nw-faint) transparent;
   }
 
   .code :global(code) {
-    font-family: var(--pc-mono);
+    font-family: var(--nw-mono);
   }
 </style>

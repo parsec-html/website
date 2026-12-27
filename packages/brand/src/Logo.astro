@@ -25,12 +25,12 @@ const width = full ? word.fullWidth : 32;
   aria-hidden="true"
   focusable="false"
 >
-  <g stroke="var(--pc-accent)" stroke-width={strokeWidth} stroke-linecap="round" stroke-linejoin="round" fill="none">
+  <g stroke="var(--nw-accent)" stroke-width={strokeWidth} stroke-linecap="round" stroke-linejoin="round" fill="none">
     <path class="pc-bracket-l" d={strokes[0]}></path>
     <path class="pc-bracket-r" d={strokes[1]}></path>
     <path class="pc-edges" pathLength="1" d={strokes[2]}></path>
   </g>
-  <g fill="var(--pc-accent)">
+  <g fill="var(--nw-accent)">
     {nodes.map(([cx, cy, r]) => <circle class="pc-node" cx={cx} cy={cy} r={r}></circle>)}
   </g>
   {full && <path class="pc-word" fill="currentColor" transform={`translate(${word.x} ${word.y})`} d={word.d}></path>}
@@ -40,7 +40,7 @@ const width = full ? word.fullWidth : 32;
   .pc-logo {
     display: block;
     flex: none;
-    color: var(--pc-text-strong);
+    color: var(--nw-text-strong);
     overflow: visible;
   }
   @media (prefers-reduced-motion: no-preference) {
