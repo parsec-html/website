@@ -5,10 +5,10 @@
   "type": "module",
   "packageManager": "pnpm@11.20.0",
   "scripts": {
-    "dev": "node scripts/diagnostics.mjs && astro dev --port 4322",
-    "build": "node scripts/diagnostics.mjs && astro build && node scripts/inline-print.mjs && node ../../packages/brand/scripts/write-headers.mjs dist",
+    "dev": "node scripts/diagnostics.mjs && node scripts/api-python.mjs && astro dev --port 4322",
+    "build": "node scripts/diagnostics.mjs && node scripts/api-python.mjs && astro build && node scripts/inline-print.mjs && node ../../packages/brand/scripts/write-headers.mjs dist",
     "preview": "astro preview --port 4322",
-    "check": "node scripts/diagnostics.mjs && astro check"
+    "check": "node scripts/diagnostics.mjs && node scripts/api-python.mjs && astro check"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.10",
