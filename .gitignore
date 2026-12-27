@@ -7,6 +7,7 @@ dist/
 .DS_Store
 
 # Generated at build time
+apps/docs/src/content/docs/reference/diagnostics.md
 
 # Review material, kept local
 plans/screenshots/
