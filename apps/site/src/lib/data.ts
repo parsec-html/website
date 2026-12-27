@@ -18,8 +18,27 @@ export function buildHeaders(url: string, accept?: string): Record<string, strin
   return headers;
 }
 
+/**
+ * `fetch`, tried again after 1 s and then 3 s when the server answers 5xx
+ * or 429, or the request fails outright: raw.githubusercontent.com and the
+ * registries do answer 503 now and then, and one blip shouldn't fail a
+ * build. Anything else, a 404 included, is the answer.
+ */
+export async function get(url: string, headers: HeadersInit): Promise<Response> {
+  const waits = [1000, 3000];
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const response = await fetch(url, { headers });
+      if ((response.status < 500 && response.status !== 429) || attempt === waits.length) return response;
+    } catch (error) {
+      if (attempt === waits.length) throw error;
+    }
+    await new Promise((resolve) => setTimeout(resolve, waits[attempt]));
+  }
+}
+
 async function json<T>(url: string): Promise<T> {
-  const response = await fetch(url, { headers: buildHeaders(url, 'application/json') });
+  const response = await get(url, buildHeaders(url, 'application/json'));
   if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
   return (await response.json()) as T;
 }
@@ -68,7 +87,7 @@ export async function suite(name: string): Promise<Suite> {
 const raw = (ref: string, path: string) => `https://raw.githubusercontent.com/parsec-html/parsec/${ref}/${path}`;
 
 async function text(url: string): Promise<string> {
-  const response = await fetch(url, { headers: buildHeaders(url) });
+  const response = await get(url, buildHeaders(url));
   if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
   return response.text();
 }
