@@ -1,62 +1,42 @@
 ---
-// The footer both sites share.
+// The footer netweir.com and parsec.tools share, and their docs. What it
+// says (columns, blurb, install line, the family line) comes from each
+// site's footer.ts and Logo.astro.
 import Logo from './Logo.astro';
+import { footer } from './footer';
 
-import { siteUrl, docsUrl, repoUrl, getStartedUrl } from './nav';
+interface Props {
+  /** Show the "Cookie settings" link. Only useful when analytics that need consent are configured. */
+  consent?: boolean;
+}
 
-const columns = [
-  {
-    heading: 'Use it',
-    links: [
-      { label: 'Getting started', href: getStartedUrl },
-      { label: 'Documentation', href: `${docsUrl}/` },
-      { label: 'Rust API on docs.rs', href: 'https://docs.rs/parsec-web' },
-      { label: 'Moving to Parsec', href: `${siteUrl}/migration/` },
-      { label: 'Changelog', href: `${siteUrl}/changelog/` },
-      { label: 'Blog', href: `${siteUrl}/blog/` },
-    ],
-  },
-  {
-    heading: 'Get it',
-    links: [
-      { label: 'crates.io', href: 'https://crates.io/crates/parsec-web' },
-      { label: 'PyPI', href: 'https://pypi.org/project/parsec-web/' },
-      { label: 'npm', href: 'https://www.npmjs.com/package/parsec-web' },
-      { label: 'C library', href: `${repoUrl}/releases/latest` },
-    ],
-  },
-  {
-    heading: 'Work on it',
-    links: [
-      { label: 'GitHub', href: repoUrl },
-      { label: 'Issues', href: `${repoUrl}/issues` },
-      { label: 'Discussions', href: `${repoUrl}/discussions` },
-      { label: 'Contributing', href: `${siteUrl}/contributing/` },
-      { label: 'Roadmap', href: `${siteUrl}/roadmap/` },
-    ],
-  },
-  {
-    heading: 'Policies',
-    links: [
-      { label: 'Security', href: `${siteUrl}/security/` },
-      { label: 'Code of conduct', href: `${repoUrl}/blob/main/CODE_OF_CONDUCT.md` },
-      { label: 'Apache-2.0 licence', href: `${repoUrl}/blob/main/LICENSE` },
-      { label: 'Sponsor', href: 'https://github.com/sponsors/jamesconwaydev' },
-    ],
-  },
-];
+const { consent = false } = Astro.props;
 ---
 
 <footer class="nw-footer">
   <div class="nw-container">
     <div class="nw-footer-grid">
       <div class="nw-footer-brand">
-        <a href={`${siteUrl}/`} aria-label="Parsec home" class="nw-footer-logo"><Logo size={26} /></a>
-        <p>The parsing foundation for the web: HTML, CSS, JavaScript, XML, URLs and encodings, in Rust.</p>
-        <p class="nw-footer-install"><code>cargo add parsec-web</code></p>
+        <a href={footer.home} aria-label={`${footer.name} home`} class="nw-footer-logo"><Logo size={26} /></a>
+        <p>{footer.blurb}</p>
+        <p class="nw-footer-install"><code>{footer.install}</code></p>
+        {
+          footer.family && (
+            <p class="nw-footer-family">{footer.family.before}<a href={footer.family.link.href}>{footer.family.link.label}</a>{footer.family.after}</p>
+          )
+        }
+        {
+          footer.social && (
+            <p class="nw-footer-social">
+              {footer.social.map((link) => (
+                <a href={link.href} aria-label={link.aria} rel={link.rel}>{link.label}</a>
+              ))}
+            </p>
+          )
+        }
       </div>
       {
-        columns.map((column) => (
+        footer.columns.map((column) => (
           <div class="nw-footer-col">
             <h2>{column.heading}</h2>
             <ul>
@@ -71,12 +51,46 @@ const columns = [
       }
     </div>
     <div class="nw-footer-bottom">
-      <p>© {new Date().getFullYear()} James Conway. Parsec is open source under the Apache-2.0 licence.</p>
+      <p>© {new Date().getFullYear()} {footer.notice}</p>
+      {
+        (footer.bottom?.length || consent) && (
+          <ul>
+            {(footer.bottom ?? []).map((link) => (
+              <li>
+                <a href={link.href}>{link.label}</a>
+              </li>
+            ))}
+            {consent && (
+              <li>
+                <button type="button" class="nw-footer-link" data-consent-open>
+                  Cookie settings
+                </button>
+              </li>
+            )}
+          </ul>
+        )
+      }
     </div>
   </div>
 </footer>
 
 <style>
+  .nw-footer-family {
+    margin-top: 16px;
+  }
+
+  .nw-footer .nw-footer-family a {
+    color: var(--nw-text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .nw-footer-social {
+    display: flex;
+    gap: 16px;
+    font-weight: 500;
+  }
+
   .nw-footer {
     container-type: inline-size;
     margin-top: auto;
