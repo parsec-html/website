@@ -19,21 +19,26 @@ export function buildHeaders(url: string, accept?: string): Record<string, strin
 }
 
 /**
- * `fetch`, tried again after 1 s and then 3 s when the server answers 5xx
- * or 429, or the request fails outright: raw.githubusercontent.com and the
- * registries do answer 503 now and then, and one blip shouldn't fail a
- * build. Anything else, a 404 included, is the answer.
+ * `fetch`, tried again when the server answers 5xx or 429, or the request
+ * fails outright: raw.githubusercontent.com does answer 503 now and then
+ * ("Backend.max_conn reached" lasted longer than a few seconds once), and
+ * one blip shouldn't fail a build. It waits 2, 5, 10 and then 20 s, or
+ * what a Retry-After header asks, up to 30 s. Anything else, a 404
+ * included, is the answer.
  */
 export async function get(url: string, headers: HeadersInit): Promise<Response> {
-  const waits = [1000, 3000];
+  const waits = [2000, 5000, 10000, 20000];
   for (let attempt = 0; ; attempt++) {
+    let wait = waits[attempt];
     try {
       const response = await fetch(url, { headers });
       if ((response.status < 500 && response.status !== 429) || attempt === waits.length) return response;
+      const asked = Number(response.headers.get('retry-after'));
+      if (asked > 0) wait = Math.min(asked * 1000, 30000);
     } catch (error) {
       if (attempt === waits.length) throw error;
     }
-    await new Promise((resolve) => setTimeout(resolve, waits[attempt]));
+    await new Promise((resolve) => setTimeout(resolve, wait));
   }
 }
 
