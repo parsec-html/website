@@ -1,9 +1,12 @@
 ---
-// The header both sites share. Links between the sites are absolute so a
-// visitor moving from parsec.tools to docs.parsec.tools sees the same bar.
+// The header netweir.com and parsec.tools share, and their docs. What's a
+// site's own (its name, links, call to action) comes from its site.ts,
+// nav.ts and Logo.astro. Links are absolute, so a visitor moving from a
+// site to its docs sees the same bar.
 import Logo from './Logo.astro';
 import MenuScript from './MenuScript.astro';
-import { navItems, siteUrl, repoUrl, getStartedUrl } from './nav';
+import { navItems } from './nav';
+import { site } from './site';
 
 interface Props {
   /** The page being rendered, used to mark the current nav item. */
@@ -16,38 +19,72 @@ const { url, mobileMenu = true } = Astro.props;
 
 const items = navItems;
 
-function isCurrent(href: string): boolean {
+function isCurrent(href: string | undefined): boolean {
+  if (!href) return false;
   const target = new URL(href);
-  if (target.hash) return false;
   if (target.host !== url.host) return false;
-  if (target.pathname === '/') return url.pathname === '/';
+  // The test site is one section, so its home link stays current on every page.
+  if (target.pathname === '/') return (site.sectionHosts ?? []).includes(target.host) || url.pathname === '/';
   return url.pathname.startsWith(target.pathname);
 }
+
+const caret =
+  '<svg class="nw-caret" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 ---
 
 <header class="nw-header">
   <div class="nw-container nw-header-inner">
-    <a class="nw-header-logo" href={`${siteUrl}/`} aria-label="Parsec home">
+    <a class="nw-header-logo" href={site.home} aria-label={`${site.name} home`}>
       <Logo size={28} />
     </a>
 
     <nav class="nw-nav" aria-label="Main">
       <ul>
         {
-          items.map((item) => (
-            <li>
-              <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
-                {item.label}
-              </a>
-            </li>
-          ))
+          items.map((item) =>
+            item.children ? (
+              <li>
+                <details class="nw-group" data-nw-group>
+                  <summary class:list={[{ 'nw-current': item.children.some((c) => isCurrent(c.href)) }]}>
+                    {item.label}
+                    <Fragment set:html={caret} />
+                  </summary>
+                  <ul class="nw-drop">
+                    {item.children.map((child) => (
+                      <li>
+                        <a href={child.href} aria-current={isCurrent(child.href) ? 'page' : undefined}>
+                          <span class="nw-drop-label">{child.label}</span>
+                          {child.note && <span class="nw-drop-note">{child.note}</span>}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              </li>
+            ) : (
+              <li>
+                <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+                  {item.label}
+                </a>
+              </li>
+            ),
+          )
         }
       </ul>
     </nav>
 
     <div class="nw-header-actions">
       <slot name="actions" />
-      <a class="nw-header-github" href={repoUrl} rel="noopener">
+      <button class="nw-theme" type="button" data-nw-theme hidden aria-label="Switch to light theme" title="Switch to light theme">
+        <svg class="nw-theme-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"></circle>
+          <path stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"></path>
+        </svg>
+        <svg class="nw-theme-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+          <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"></path>
+        </svg>
+      </button>
+      <a class="nw-header-github" href={site.github} rel="noopener">
         <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" focusable="false">
           <path
             fill="currentColor"
@@ -56,39 +93,62 @@ function isCurrent(href: string): boolean {
         </svg>
         <span>GitHub</span>
       </a>
-      <a class="nw-button nw-button-primary nw-button-small nw-header-install" href={getStartedUrl}>Get started</a>
+      {site.extra && <a class="nw-header-extra" href={site.extra.href}>{site.extra.label}</a>}
+      <a class="nw-button nw-button-primary nw-button-small nw-header-install" href={site.install.href}>{site.install.label}</a>
       {
         mobileMenu && (
-          <button class="nw-menu-button" type="button" aria-expanded="false" aria-controls="nw-menu" aria-label="Open menu">
-            <span class="nw-menu-icon" aria-hidden="true" />
-          </button>
+          <details class="nw-menu-root" data-nw-menu>
+            <summary class="nw-menu-button" aria-label="Menu">
+              <span class="nw-menu-icon" aria-hidden="true" />
+            </summary>
+            <div class="nw-menu">
+              <nav class="nw-container" aria-label="Main, mobile">
+                <ul>
+                  {items.map((item) =>
+                    item.children ? (
+                      <li>
+                        <details class="nw-menu-group">
+                          <summary>
+                            {item.label}
+                            <Fragment set:html={caret} />
+                          </summary>
+                          <ul>
+                            {item.children.map((child) => (
+                              <li>
+                                <a href={child.href} aria-current={isCurrent(child.href) ? 'page' : undefined}>
+                                  {child.label}
+                                </a>
+                              </li>
+                            ))}
+                          </ul>
+                        </details>
+                      </li>
+                    ) : (
+                      <li>
+                        <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+                          {item.label}
+                        </a>
+                      </li>
+                    ),
+                  )}
+                  {site.extra && (
+                    <li>
+                      <a href={site.extra.href}>{site.extra.long}</a>
+                    </li>
+                  )}
+                  <li>
+                    <a href={site.github} rel="noopener">GitHub</a>
+                  </li>
+                </ul>
+                <a class="nw-button nw-button-primary" href={site.install.href}>{site.install.long}</a>
+              </nav>
+            </div>
+          </details>
         )
       }
     </div>
   </div>
-
-  {mobileMenu && (
-  <div class="nw-menu" id="nw-menu" hidden>
-    <nav class="nw-container" aria-label="Main, mobile">
-      <ul>
-        {
-          items.map((item) => (
-            <li>
-              <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
-                {item.label}
-              </a>
-            </li>
-          ))
-        }
-        <li>
-          <a href={repoUrl} rel="noopener">GitHub</a>
-        </li>
-      </ul>
-      <a class="nw-button nw-button-primary" href={getStartedUrl}>Get started</a>
-    </nav>
-  </div>
-  )}
-  {mobileMenu && <MenuScript />}
+  <MenuScript />
 </header>
 
 
@@ -139,17 +199,116 @@ function isCurrent(href: string): boolean {
     color: var(--nw-muted);
     font-size: 0.95rem;
     font-weight: 500;
+    white-space: nowrap;
     text-decoration: none;
     transition: color var(--nw-fast) var(--nw-ease), background-color var(--nw-fast) var(--nw-ease);
   }
 
   .nw-nav a:hover {
     color: var(--nw-text-strong);
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--nw-overlay-strong);
   }
 
-  .nw-nav a[aria-current='page'] {
+  .nw-nav a[aria-current='page'],
+  .nw-nav summary.nw-current {
     color: var(--nw-text-strong);
+  }
+
+  /* A group is a <details>, so it opens without the script; the script
+     adds Escape, a click outside and one group open at a time. */
+  .nw-group {
+    position: relative;
+  }
+
+  .nw-nav summary,
+  .nw-menu-root > summary,
+  .nw-menu-group > summary {
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .nw-nav summary::-webkit-details-marker,
+  .nw-menu-root > summary::-webkit-details-marker,
+  .nw-menu-group > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .nw-nav summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 10px 0 12px;
+    border-radius: var(--nw-radius-pill);
+    color: var(--nw-muted);
+    font-size: 0.95rem;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: color var(--nw-fast) var(--nw-ease), background-color var(--nw-fast) var(--nw-ease);
+  }
+
+  .nw-nav summary:hover,
+  .nw-group[open] > summary {
+    color: var(--nw-text-strong);
+    background: var(--nw-overlay-strong);
+  }
+
+  .nw-nav summary:focus-visible,
+  .nw-menu-root > summary:focus-visible,
+  .nw-menu-group > summary:focus-visible {
+    outline: none;
+    box-shadow: var(--nw-focus);
+  }
+
+  :global(.nw-caret) {
+    flex: none;
+    opacity: 0.7;
+    transition: transform var(--nw-fast) var(--nw-ease);
+  }
+
+  details[open] > summary :global(.nw-caret) {
+    transform: rotate(180deg);
+  }
+
+  .nw-nav .nw-drop {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    z-index: 60;
+    display: grid;
+    gap: 2px;
+    min-width: 290px;
+    padding: 8px;
+    background: var(--nw-surface);
+    border: 1px solid var(--nw-border);
+    border-radius: var(--nw-radius);
+    box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.45);
+  }
+
+  .nw-nav .nw-drop a {
+    display: grid;
+    gap: 2px;
+    height: auto;
+    padding: 9px 12px;
+    border-radius: var(--nw-radius-sm);
+    white-space: normal;
+  }
+
+  .nw-drop-label {
+    color: var(--nw-text-strong);
+    font-weight: 500;
+  }
+
+  .nw-drop-note {
+    color: var(--nw-muted);
+    font-size: 0.85rem;
+    font-weight: 400;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(.nw-caret) {
+      transition: none;
+    }
   }
 
   .nw-header-actions {
@@ -173,13 +332,84 @@ function isCurrent(href: string): boolean {
     transition: color var(--nw-fast) var(--nw-ease), background-color var(--nw-fast) var(--nw-ease);
   }
 
-  .nw-header-github:hover {
-    color: var(--nw-text-strong);
-    background: rgba(255, 255, 255, 0.05);
+  .nw-header-github svg {
+    flex: none;
   }
 
-  .nw-header-install {
+  .nw-header-github:hover {
+    color: var(--nw-text-strong);
+    background: var(--nw-overlay-strong);
+  }
+
+  .nw-theme {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--nw-radius-pill);
+    background: transparent;
+    color: var(--nw-muted);
+    cursor: pointer;
+    transition: color var(--nw-fast) var(--nw-ease), background-color var(--nw-fast) var(--nw-ease);
+  }
+
+  .nw-theme[hidden] {
     display: none;
+  }
+
+  .nw-theme:hover {
+    color: var(--nw-text-strong);
+    background: var(--nw-overlay-strong);
+  }
+
+  .nw-theme:focus-visible {
+    outline: none;
+    box-shadow: var(--nw-focus);
+  }
+
+  /* The icon shows the theme a click switches to: the sun in dark, the
+     moon in light. */
+  .nw-theme-moon,
+  :global(html[data-nw-current='light']) .nw-theme-sun {
+    display: none;
+  }
+
+  :global(html[data-nw-current='light']) .nw-theme-moon {
+    display: block;
+  }
+
+  .nw-header-install,
+  .nw-header-extra {
+    display: none;
+  }
+
+  .nw-header-extra {
+    align-items: center;
+    height: 32px;
+    padding: 0 12px;
+    border: 1px solid var(--nw-border-strong);
+    border-radius: var(--nw-radius-pill);
+    color: var(--nw-text);
+    font-size: 0.85rem;
+    font-weight: 500;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: border-color var(--nw-fast) var(--nw-ease), color var(--nw-fast) var(--nw-ease);
+  }
+
+  .nw-header-extra:hover {
+    border-color: var(--nw-accent);
+    color: var(--nw-text-strong);
+  }
+
+  /* On a wide window there's room for it beside Install. */
+  @media (min-width: 1200px) {
+    .nw-header-extra {
+      display: inline-flex;
+    }
   }
 
   .nw-menu-button {
@@ -225,21 +455,48 @@ function isCurrent(href: string): boolean {
     top: 6px;
   }
 
-  .nw-menu-button[aria-expanded='true'] .nw-menu-icon {
+  .nw-menu-root[open] .nw-menu-icon {
     background: transparent;
   }
 
-  .nw-menu-button[aria-expanded='true'] .nw-menu-icon::before {
+  .nw-menu-root[open] .nw-menu-icon::before {
     transform: translateY(6px) rotate(45deg);
   }
 
-  .nw-menu-button[aria-expanded='true'] .nw-menu-icon::after {
+  .nw-menu-root[open] .nw-menu-icon::after {
     transform: translateY(-6px) rotate(-45deg);
   }
 
+  /* The panel hangs from the header, which is sticky and so positioned. */
   .nw-menu {
+    position: absolute;
+    top: var(--nw-header-height);
+    left: 0;
+    right: 0;
+    max-height: calc(100dvh - var(--nw-header-height));
+    overflow-y: auto;
     border-top: 1px solid var(--nw-border);
     background: var(--nw-bg);
+  }
+
+  .nw-menu-group > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 4px;
+    color: var(--nw-text);
+    font-size: 1.1rem;
+    font-weight: 500;
+    border-bottom: 1px solid var(--nw-border);
+  }
+
+  .nw-menu .nw-menu-group ul {
+    margin: 0;
+    padding-left: 16px;
+  }
+
+  .nw-menu-group a:not(.nw-button) {
+    font-size: 1rem;
   }
 
   .nw-menu nav {
@@ -277,9 +534,67 @@ function isCurrent(href: string): boolean {
       display: inline-flex;
     }
 
-    .nw-menu-button,
-    .nw-menu {
+    .nw-menu-root {
       display: none;
     }
   }
+
+  /* Between a tablet and a wide window the menu items sit closer. */
+  @media (min-width: 900px) and (max-width: 1199px) {
+    .nw-header-inner {
+      gap: 12px;
+    }
+
+    .nw-nav a,
+    .nw-nav summary {
+      padding-inline: 8px;
+    }
+  }
+
+  /* Below a wide window the GitHub link is its mark alone, which leaves
+     room for the Cloud link beside Install. */
+  @media (max-width: 1359px) {
+    .nw-header-github span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .nw-header-github {
+      padding: 0 9px;
+    }
+  }
 </style>
+
+<script>
+  // The header's theme switch. The current theme is the visitor's pick if
+  // they made one, else the system setting; a click saves the other one.
+  const root = document.documentElement;
+  const light = window.matchMedia('(prefers-color-scheme: light)');
+  const current = () => root.dataset.theme ?? (light.matches ? 'light' : 'dark');
+  const show = () => {
+    const now = current();
+    root.dataset.nwCurrent = now;
+    const label = now === 'light' ? 'Switch to dark theme' : 'Switch to light theme';
+    for (const button of document.querySelectorAll<HTMLButtonElement>('[data-nw-theme]')) {
+      button.hidden = false;
+      button.setAttribute('aria-label', label);
+      button.title = label;
+    }
+  };
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-nw-theme]')) {
+    button.addEventListener('click', () => {
+      const next = current() === 'light' ? 'dark' : 'light';
+      root.dataset.theme = next;
+      try {
+        localStorage.setItem('nw-theme', next);
+      } catch {}
+      show();
+    });
+  }
+  light.addEventListener('change', show);
+  show();
+</script>

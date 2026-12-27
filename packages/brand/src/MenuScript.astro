@@ -1,27 +1,40 @@
 ---
-// The header's mobile menu behaviour, in its own component so a site that
-// uses another menu (the docs use Starlight's) doesn't load it.
+// What the header's menus do with a script. Both are <details>, so they
+// open and close without one; this adds Escape, a click outside, one
+// group open at a time, and closes the phone menu on a wide window.
 ---
 
 <script>
-  const button = document.querySelector<HTMLButtonElement>('.nw-menu-button');
-  const menu = document.getElementById('nw-menu');
-  if (button && menu) {
-    const set = (open: boolean) => {
-      button.setAttribute('aria-expanded', String(open));
-      button.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-      menu.hidden = !open;
-      document.documentElement.classList.toggle('nw-menu-open', open);
-    };
-    button.addEventListener('click', () => set(menu.hidden));
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && !menu.hidden) {
-        set(false);
-        button.focus();
-      }
+  const groups = [...document.querySelectorAll<HTMLDetailsElement>('[data-nw-group]')];
+  const menu = document.querySelector<HTMLDetailsElement>('[data-nw-menu]');
+  const all = menu ? [...groups, menu] : groups;
+
+  if (menu) {
+    const button = menu.querySelector('summary');
+    menu.addEventListener('toggle', () => {
+      button?.setAttribute('aria-label', menu.open ? 'Close menu' : 'Open menu');
+      document.documentElement.classList.toggle('nw-menu-open', menu.open);
     });
+    button?.setAttribute('aria-label', 'Open menu');
     window.matchMedia('(min-width: 900px)').addEventListener('change', (event) => {
-      if (event.matches) set(false);
+      if (event.matches) menu.open = false;
     });
   }
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    const open = all.filter((d) => d.open);
+    if (!open.length) return;
+    // The innermost open one closes first, and its button takes focus.
+    const last = open.find((d) => d.contains(document.activeElement)) ?? open[open.length - 1];
+    last.open = false;
+    last.querySelector('summary')?.focus();
+  });
+
+  // A click anywhere else closes what's open, so opening a second group
+  // (Enter on a summary is a click too) closes the first.
+  document.addEventListener('click', (event) => {
+    const target = event.target as Node;
+    for (const d of all) if (d.open && !d.contains(target)) d.open = false;
+  });
 </script>
