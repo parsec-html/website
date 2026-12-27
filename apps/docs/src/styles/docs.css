@@ -86,6 +86,14 @@ body {
   box-shadow: var(--nw-focus);
 }
 
+/* Starlight shows one of its two icons, open or close, with rules in its
+   cascade layer, and base.css's unlayered svg { display: block } beats
+   any layered rule. So both showed at once; these put it right. */
+.sl-menu-button:not(:has(~ :popover-open)) .close-menu,
+.sl-menu-button:has(~ :popover-open) .open-menu {
+  display: none;
+}
+
 #starlight__sidebar {
   background: var(--nw-bg);
   border-right: 1px solid var(--nw-border);
