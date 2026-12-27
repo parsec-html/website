@@ -7,5 +7,6 @@
   "fonts/LICENSE.txt": "930853ee1daa68554d9e35c8a9175affb74f699fad9a5da6ee5ebe76379d9137",
   "src/Fonts.astro": "7744feeaac6ec519c1bf4334fe3534fe9b51a97507698ffaa9cf6d04f85a7711",
   "src/code-theme.d.mts": "05d06ad5f136c36499ca6831e2d49c983c0e4f04dc2c102e33e476887ffb399b",
-  "src/fonts.css": "cdab34899533c4628b67b0df52be30d1bdd14b60b374816648a30f6baed461bb"
+  "src/fonts.css": "cdab34899533c4628b67b0df52be30d1bdd14b60b374816648a30f6baed461bb",
+  "src/tokens.css": "f3714b5f419a227955563926a5b56e75bd866deb126e6fe04858c9194fcccff7"
 }
