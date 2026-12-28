@@ -17,13 +17,16 @@ export async function get(target) {
 
 /**
  * The tag of Parsec's latest release, such as "v0.4.0", so reference pages
- * describe what people can install rather than what's on main. PARSEC_REF
- * names another tag or branch.
+ * describe what people can install rather than what's on main. It's read
+ * from npm, where every release is published as parsec-web, rather than
+ * GitHub's releases API, which allows 60 unauthenticated requests an hour
+ * and answers a busy CI runner with 403. PARSEC_REF names another tag or
+ * branch.
  */
 export async function releaseTag() {
   if (process.env.PARSEC_REF) return process.env.PARSEC_REF;
-  const target = 'https://api.github.com/repos/parsec-html/parsec/releases/latest';
+  const target = 'https://registry.npmjs.org/parsec-web/latest';
   const response = await get(target);
   if (!response.ok) throw new Error(`${target}: HTTP ${response.status}`);
-  return (await response.json()).tag_name;
+  return `v${(await response.json()).version}`;
 }
