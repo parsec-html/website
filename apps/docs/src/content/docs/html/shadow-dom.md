@@ -206,7 +206,29 @@ XPath leaves shadow trees out, like `document.evaluate`; index a shadow root as 
 
 ## From Python, Node and C
 
-Not yet. The bindings parse declarative shadow DOM the same way, so a component's shadow content is left out of `css()`, `xpath()` and `.html` there too, but they have no way to reach a shadow root. [parsec#288](https://github.com/parsec-html/parsec/issues/288) adds it. Until then, read shadow trees from Rust.
+Since 0.4.1, the bindings read shadow trees too. They parse declarative shadow DOM the same way, so the document's `css()`, `xpath()` and `.html` stay out of a component's shadow content, and you go in from the host:
+
+```python
+from parsec_html import HTMLParser
+
+page = HTMLParser('<product-card><template shadowrootmode="open" shadowrootserializable><h2><slot name="title">Untitled</slot></h2><p class="price">£24</p></template><span slot="title">Steel kettle</span></product-card>')
+host = page.css_first("product-card")
+root = host.shadow_root
+root.css_first(".price").text()  # '£24'
+root.host == host  # True
+[n.text() for n in root.css_first("slot").assigned_nodes()]  # ['Steel kettle']
+host.get_html(serializable_shadow_roots=True)[:43]  # '<template shadowrootmode="open" shadowroots'
+```
+
+| | Python | JavaScript | C |
+|---|---|---|---|
+| host to root | `shadow_root` | `shadowRoot` | `parsec_shadow_root` |
+| root to host | `host` | `host` | `parsec_shadow_host` |
+| what a slot shows | `assigned_nodes(flatten=False)` | `assignedNodes({ flatten })` | `parsec_assigned_nodes(doc, slot, flatten, out, cap)` |
+| a node's slot | `assigned_slot` | `assignedSlot` | `parsec_assigned_slot` |
+| contents as markup | `get_html(serializable_shadow_roots=False, shadow_roots=())` | `getHTML({ serializableShadowRoots })` | `parsec_get_html(doc, node, flags, len)` with `PARSEC_SERIALIZABLE_SHADOW_ROOTS` |
+
+`get_html` and `getHTML` write the contents, as the DOM's `getHTML()` does, so with no options they're `inner_html`. As in Rust, closed roots are read like open ones.
 
 ## Conformance
 

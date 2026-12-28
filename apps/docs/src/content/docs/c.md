@@ -139,7 +139,7 @@ These hold for every function, and the top of `parsec.h` says them too.
 | `const char *` with `*len` | `parsec_xpath_result_string` | no | the result is freed | nothing; it belongs to the result |
 | `const char *` with `code_len` | a `parsec_syntax_error`'s `code` | no | always: it's static | nothing |
 | `const char *` | `parsec_document_encoding`, and `*encoding` from `parsec_parse_bytes` | yes | the document is freed | nothing; it belongs to the document |
-| `char *` with `*len` | `parsec_inner_html`, `parsec_outer_html`, `parsec_text`, and the message from `parsec_selector_compile`, `parsec_xpath_compile` or `parsec_xpath_evaluate` | yes, after `*len` bytes | you free it | `parsec_string_free` |
+| `char *` with `*len` | `parsec_inner_html`, `parsec_outer_html`, `parsec_get_html`, `parsec_text`, and the message from `parsec_selector_compile`, `parsec_xpath_compile` or `parsec_xpath_evaluate` | yes, after `*len` bytes | you free it | `parsec_string_free` |
 
 A borrowed string's `len` pointer is required, since there's no NUL to find its end by; with a NULL `len` you get NULL. An owned string's `len` may be NULL. Free an owned string with `parsec_string_free` only, not `free()`: the library has its own allocator, and on Windows a different C runtime too. Free it once. Passing `parsec_string_free` a borrowed string, or one already freed, is undefined behaviour, since it reads the allocation's size from the bytes just before the pointer.
 
@@ -219,6 +219,8 @@ With `PARSEC_SPANS` or `PARSEC_ERRORS`, spans and error offsets are byte offsets
 | `parsec_parent(doc, node)` | The parent, or `PARSEC_NO_NODE` for the root, a detached node and a removed one. |
 | `parsec_first_child(doc, node)`, `parsec_last_child(doc, node)` | The first or last child. |
 | `parsec_next_sibling(doc, node)`, `parsec_prev_sibling(doc, node)` | The next or previous node with the same parent. |
+| `parsec_shadow_root(doc, node)`, `parsec_shadow_host(doc, node)` | An element's shadow root, open or closed (a `PARSEC_NODE_FRAGMENT` node to select or query from), and a root's host; see [Shadow DOM](/html/shadow-dom/#from-python-node-and-c). |
+| `parsec_assigned_slot(doc, node)` | The `<slot>` the node is shown in. `size_t parsec_assigned_nodes(doc, slot, bool flatten, parsec_node *out, size_t cap)` fills `out` with what a slot shows and returns how many there are. |
 | `parsec_template_contents(doc, node)` | A `<template>`'s contents, a fragment node holding what the template's markup had inside it; `PARSEC_NO_NODE` for anything else. |
 | `uint32_t parsec_node_type(doc, node)` | One of the `PARSEC_NODE_*` numbers below, or 0 for a number that isn't a node. |
 | `parsec_ns parsec_element_ns(doc, node)` | `PARSEC_NS_HTML`, `PARSEC_NS_SVG` or `PARSEC_NS_MATHML` for an element; 0 for anything else. |
@@ -320,7 +322,8 @@ Everything [Selectors](/html/selectors/) lists works here, except `:target` and 
 |---|---|
 | `parsec_status parsec_xpath_compile(const char *expr, size_t len, parsec_xpath **out, char **message)` | Compiles an XPath 1.0 expression. On `PARSEC_ERR_XPATH`, `*message` (if `message` isn't NULL) says what's wrong; free it with `parsec_string_free`. |
 | `void parsec_xpath_free(parsec_xpath *xpath)` | Frees it. |
-| `parsec_status parsec_xpath_evaluate(doc, xpath, parsec_node context, parsec_xpath_result **out, char **message)` | Evaluates it with `context` as the context node (`parsec_root()` for the document) into a result. Fails with `PARSEC_ERR_XPATH`, and a message, for a `$variable` or a query past the work limit. |
+| `parsec_status parsec_xpath_evaluate(doc, xpath, parsec_node context, parsec_xpath_result **out, char **message)` | Evaluates it with `context` as the context node (`parsec_root()` for the document) into a result. Fails with `PARSEC_ERR_XPATH`, and a message, for a `$variable` it isn't given (see `parsec_xpath_evaluate_with`) or a query past the work limit. |
+| `parsec_status parsec_xpath_evaluate_with(doc, xpath, context, const parsec_xpath_variable *variables, size_t count, out, message)` | As `parsec_xpath_evaluate`, with values for the expression's `$variables`: each a name, a `type` (`PARSEC_XPATH_STRING`, `_NUMBER` or `_BOOLEAN`) and the value. |
 | `void parsec_xpath_result_free(parsec_xpath_result *result)` | Frees a result. |
 | `parsec_xpath_type parsec_xpath_result_type(result)` | `PARSEC_XPATH_NODES`, `PARSEC_XPATH_STRING`, `PARSEC_XPATH_NUMBER` or `PARSEC_XPATH_BOOLEAN`; 0 for NULL. |
 | `size_t parsec_xpath_result_count(result)` | How many items a node-set holds; 0 for any other result. |
@@ -443,7 +446,7 @@ There are two ways to take a node out, and you pick by what you'll do with it ne
 | `parsec_attr_count` | 0 |
 | `parsec_attr_get` | NULL |
 | `parsec_attr_at`, `parsec_attr_set`, `parsec_attr_remove` | `PARSEC_ERR_REMOVED` |
-| `parsec_inner_html`, `parsec_outer_html`, `parsec_text` | `""`, which you still free |
+| `parsec_inner_html`, `parsec_outer_html`, `parsec_get_html`, `parsec_text` | `""`, which you still free |
 | `parsec_node_value` | `""`, for text, a comment or CDATA |
 | `parsec_node_span`, `parsec_end_span`, `parsec_attr_span` | false |
 | `parsec_matches`, `parsec_select_first`, `parsec_select` from it | false, `PARSEC_NO_NODE`, no matches |

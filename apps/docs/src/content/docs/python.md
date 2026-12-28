@@ -149,6 +149,9 @@ A node is its parser plus a position in the tree, so it stays valid after any ed
 | `traverse(include_text=False, skip_empty=False)` | the node and everything under it, in tree order, filtered the same way |
 | `css(query)`, `css_first(...)`, `css_matches(...)`, `any_css_matches(...)` | as on the parser, but under this node, and counting the node itself, as selectolax does |
 | `xpath(query, **variables)` | an XPath query with this node as the context, as lxml's `element.xpath()` |
+| `shadow_root`, `host` | an element's shadow root, open or closed, as a node to query from, and a root's host element; `None` otherwise. See [Shadow DOM](/html/shadow-dom/#from-python-node-and-c) |
+| `assigned_nodes(flatten=False)`, `assigned_slot` | what a `<slot>` shows, and the slot a node is shown in |
+| `get_html(serializable_shadow_roots=False, shadow_roots=())` | the contents as markup, as `getHTML()`, with shadow roots written as `<template shadowrootmode>` when asked |
 | `source_range`, `end_tag_range`, `position`, `attribute_range(name)` | where the node was written; see [Positions](#positions) |
 | `decompose(recursive=True)` | takes the node out for good: see [Decompose or remove](#decompose-or-remove). `ValueError` for the document node. selectolax refuses `root`, the `<html>` element, too; Parsec decomposes it |
 | `remove(recursive=True)` | takes the node out of the tree, still readable, to keep or put back with `move=True` |
