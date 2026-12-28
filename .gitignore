@@ -8,6 +8,7 @@ dist/
 
 # Generated at build time
 apps/docs/src/content/docs/reference/diagnostics.md
+apps/docs/src/content/docs/reference/python.md
 
 # Review material, kept local
 plans/screenshots/

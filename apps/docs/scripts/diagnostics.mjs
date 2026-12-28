@@ -10,24 +10,11 @@
 // DIAGNOSTICS_URL reads the file from somewhere else, such as a branch.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { get } from './fetch.mjs';
 
 const url =
   process.env.DIAGNOSTICS_URL ?? 'https://raw.githubusercontent.com/parsec-html/parsec/main/conformance/diagnostics.json';
 const source = 'https://github.com/parsec-html/parsec/blob/main/conformance/diagnostics.json';
-
-/** fetch, tried again after 2, 5, 10 and 20 s on a 5xx, a 429 or a failed request. */
-async function get(target) {
-  const waits = [2000, 5000, 10000, 20000];
-  for (let attempt = 0; ; attempt++) {
-    try {
-      const response = await fetch(target, { headers: { 'User-Agent': 'parsec-website-build' } });
-      if ((response.status < 500 && response.status !== 429) || attempt === waits.length) return response;
-    } catch (error) {
-      if (attempt === waits.length) throw error;
-    }
-    await new Promise((resolve) => setTimeout(resolve, waits[attempt]));
-  }
-}
 
 const html = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 /** An example as shown: control characters written as escapes, since they don't show. */
