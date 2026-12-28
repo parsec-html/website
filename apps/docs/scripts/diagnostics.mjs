@@ -1,5 +1,5 @@
 // Writes the diagnostics reference, src/content/docs/reference/diagnostics.md,
-// from conformance/diagnostics.json on Parsec's main branch: every parse
+// from conformance/diagnostics.json in Parsec's latest release: every parse
 // error the HTML parser reports, with the smallest input known to report
 // it. Parsec's tests keep that file complete (crates/parsec/tests/
 // diagnostics.rs), so the page can't fall behind the parser. Runs before
@@ -10,11 +10,12 @@
 // DIAGNOSTICS_URL reads the file from somewhere else, such as a branch.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { get } from './fetch.mjs';
+import { get, releaseTag } from './fetch.mjs';
 
+const tag = await releaseTag();
 const url =
-  process.env.DIAGNOSTICS_URL ?? 'https://raw.githubusercontent.com/parsec-html/parsec/main/conformance/diagnostics.json';
-const source = 'https://github.com/parsec-html/parsec/blob/main/conformance/diagnostics.json';
+  process.env.DIAGNOSTICS_URL ?? `https://raw.githubusercontent.com/parsec-html/parsec/${tag}/conformance/diagnostics.json`;
+const source = `https://github.com/parsec-html/parsec/blob/${tag}/conformance/diagnostics.json`;
 
 const html = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 /** An example as shown: control characters written as escapes, since they don't show. */
