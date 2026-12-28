@@ -5,11 +5,7 @@ description: "Parsing turns a string of HTML into a Document."
 
 Parsing turns a string of HTML into a [`Document`](/html/document-tree/). For a page that's still bytes, [`parse_bytes`](#parsing-bytes) finds its encoding first. Parsec has four entry points for text: `parse` for a whole page, `parse_with` for a whole page with [`Options`](#parse_with-and-options) and errors instead of panics, `parse_fragment` for markup that belongs inside an element, as `innerHTML` does, and `parse_fragment_with`, which is to `parse_fragment` what `parse_with` is to `parse`. All four live at the crate root and are defined in `crates/parsec/src/tree.rs`.
 
-None of them reports parse errors. The tokenizer and tree builder recover from every mistake the way the HTML Standard says to, silently.
-
-:::note
-Reporting errors with their spec names, line and column is planned, not shipped ([#7](https://github.com/parsec-html/parsec/issues/7)).
-:::
+The tokenizer and tree builder recover from every mistake the way the HTML Standard says to, so a page always gives a tree. Pass `Options { errors: true, .. }` to `parse_with` or `parse_fragment_with` and they also list what they recovered from, each error with its code, offset, line and column: see [Parse errors](#parse-errors).
 
 ## `parse`
 

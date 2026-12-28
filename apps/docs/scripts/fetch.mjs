@@ -14,3 +14,16 @@ export async function get(target) {
     await new Promise((resolve) => setTimeout(resolve, waits[attempt]));
   }
 }
+
+/**
+ * The tag of Parsec's latest release, such as "v0.4.0", so reference pages
+ * describe what people can install rather than what's on main. PARSEC_REF
+ * names another tag or branch.
+ */
+export async function releaseTag() {
+  if (process.env.PARSEC_REF) return process.env.PARSEC_REF;
+  const target = 'https://api.github.com/repos/parsec-html/parsec/releases/latest';
+  const response = await get(target);
+  if (!response.ok) throw new Error(`${target}: HTTP ${response.status}`);
+  return (await response.json()).tag_name;
+}
