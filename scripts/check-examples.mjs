@@ -44,7 +44,7 @@ const PRELUDE = {
     'javascript.md': `html = '<script>window.__S = {user: "Ada"}</script>'\n`,
     // The XPath examples read the shop page from the top of python.md, which
     // later sections rebind.
-    'python.md:193': `page = HTMLParser(${JSON.stringify(PAGE_HTML)})\nitem = page.css_first("li.item")\n`,
+    'python.md:196': `page = HTMLParser(${JSON.stringify(PAGE_HTML)})\nitem = page.css_first("li.item")\n`,
   },
   rust: {
     // Each names what the text before it built.
