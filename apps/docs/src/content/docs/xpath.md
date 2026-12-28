@@ -124,7 +124,7 @@ Pass values as variables, rather than formatting them into the query. A value wi
 page.xpath("//dt[.=$label]/following-sibling::dd[1]/text()", label="Capacity")  # ['1.7 L']
 ```
 
-In Python they're keyword arguments, and in Rust `(name, XValue)` pairs. The C API and JavaScript don't take variables yet ([parsec#289](https://github.com/parsec-html/parsec/issues/289)), so there, escape a value before you put it in the query, or compare in your own code after a broader query.
+In Python they're keyword arguments. In JavaScript they're an object, `doc.xpath("//dt[.=$label]", { label })`, and in C an array of `parsec_xpath_variable` given to `parsec_xpath_evaluate_with`, both since 0.4.1. In Rust they're `(name, XValue)` pairs.
 
 ## When a query is wrong
 
@@ -171,8 +171,8 @@ libxml2's `test/XPath/expr` suite runs in `cargo test`: 231 passed, 0 failed, 12
 Each binding keeps the index for you: it's built by the first query after a change and reused until the next. Every node without a parent is a root of it, so a query can start in a removed subtree too.
 
 - Python: `page.xpath(query, **variables)` and `node.xpath(...)`, which answer as lxml's do. See [Python](/python/#xpath).
-- C: `parsec_xpath_compile`, `parsec_xpath_evaluate` and a result object. See [C API](/c/#xpath).
-- JavaScript: `doc.xpath(expr)` and `node.xpath(expr)`. See [WASM](/wasm/#xpath).
+- C: `parsec_xpath_compile`, `parsec_xpath_evaluate` (or `parsec_xpath_evaluate_with` for variables) and a result object. See [C API](/c/#xpath).
+- JavaScript: `doc.xpath(expr, variables?)` and `node.xpath(expr, variables?)`. See [WASM](/wasm/#xpath).
 
 ## See also
 

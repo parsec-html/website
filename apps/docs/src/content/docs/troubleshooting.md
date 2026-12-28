@@ -102,7 +102,13 @@ card.css("b")  # []
 card.css_first("user-card").html  # '<user-card><span>light</span></user-card>'
 ```
 
-**Fix.** In Rust, `shadow_root(host)` gives the root to query from; see [Shadow DOM](/html/shadow-dom/). Python, Node and C can't reach a shadow root yet: that's [parsec#288](https://github.com/parsec-html/parsec/issues/288).
+**Fix.** Go in from the host: its `shadow_root` is a node you can query from.
+
+```python
+card.css_first("user-card").shadow_root.css_first("b").text()  # 'in'
+```
+
+In JavaScript that's `host.shadowRoot`, and in C `parsec_shadow_root`, all since 0.4.1; [Shadow DOM](/html/shadow-dom/#from-python-node-and-c) has slots and serialization too.
 
 ## What's in a noscript is text, or isn't
 

@@ -119,7 +119,10 @@ The 82 html5lib-tests `encoding/` cases that don't need a script engine run thro
 | `remove()` | takes the node out; it stays readable, and can be put back |
 | `appendChild(child)`, `insertBefore(child, reference)` | move a node of the same document; `reference` must be one of this node's children |
 | `isSameNode(other)` | whether two handles name the same node |
-| `xpath(expr)` | an XPath 1.0 query with this node as the context |
+| `xpath(expr, variables?)` | an XPath 1.0 query with this node as the context |
+| `shadowRoot`, `host` | an element's shadow root, open or closed, and a root's host element; see [Shadow DOM](/html/shadow-dom/#from-python-node-and-c) |
+| `assignedNodes(options?)`, `assignedSlot` | what a `<slot>` shows (`{ flatten: true }` as in the DOM), and the slot a node is shown in |
+| `getHTML(options?)` | the contents as markup; `{ serializableShadowRoots: true }` writes those roots as `<template shadowrootmode>` |
 | `span`, `endSpan`, `attributeSpan(name)` | where the node, its end tag or one attribute was written; see [Spans](#spans) |
 
 A selector that doesn't parse throws an `Error` saying where; so does an edit that would put a node inside itself or move one between documents.
@@ -151,7 +154,7 @@ doc.xpath("boolean(//table)");     // false
 doc.xpath("//li")[1].xpath("string(preceding-sibling::li)"); // "one"
 ```
 
-The TypeScript type is `XPathResult`: `(Node | string)[] | string | number | boolean`. A node-set is an array in document order, of `Node`s for elements, text, comments and the document, and of strings for attributes, which have no node of their own here. A query that doesn't parse, or uses a `$variable`, throws; there's no way to pass variables from JavaScript yet. Names match lowercase and in no namespace, as lxml matches HTML: `//div` finds every div, `//DIV` none.
+The TypeScript type is `XPathResult`: `(Node | string)[] | string | number | boolean`. A node-set is an array in document order, of `Node`s for elements, text, comments and the document, and of strings for attributes, which have no node of their own here. A query that doesn't parse, or uses a `$variable` you didn't give, throws. Give variables as an object of strings, numbers and booleans: `doc.xpath("//li[@class=$c]", { c: "a" })`. Names match lowercase and in no namespace, as lxml matches HTML: `//div` finds every div, `//DIV` none.
 
 The first query after a change indexes the document, once, and later queries reuse the index until the next edit. A removed node can be queried too: its subtree is a tree of its own. The engine and its limits are on [XPath](/xpath/).
 

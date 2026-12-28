@@ -26,7 +26,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSy
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 
-const VERSION = process.env.PARSEC_VERSION ?? '0.4.0';
+const VERSION = process.env.PARSEC_VERSION ?? '0.4.1';
 const DOCS = new URL('../apps/docs/src/content/docs/', import.meta.url).pathname;
 const WORK = join(tmpdir(), 'parsec-examples');
 const only = process.argv.slice(2);
@@ -44,7 +44,7 @@ const PRELUDE = {
     'javascript.md': `html = '<script>window.__S = {user: "Ada"}</script>'\n`,
     // The XPath examples read the shop page from the top of python.md, which
     // later sections rebind.
-    'python.md:193': `page = HTMLParser(${JSON.stringify(PAGE_HTML)})\nitem = page.css_first("li.item")\n`,
+    'python.md:196': `page = HTMLParser(${JSON.stringify(PAGE_HTML)})\nitem = page.css_first("li.item")\n`,
   },
   rust: {
     // Each names what the text before it built.
